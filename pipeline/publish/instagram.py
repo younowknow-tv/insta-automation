@@ -78,3 +78,28 @@ def comment(token, media_id, message):
 
 def permalink(token, media_id):
     return _call("GET", media_id, token, fields="permalink").get("permalink", "")
+
+
+# Metrics Meta actually serves per media type. Asking for one the type does not
+# support fails the WHOLE call, so these are narrow on purpose and the caller
+# degrades rather than crashes. ig_reels_avg_watch_time is NOT here: it errored
+# on every reel we tried it on.
+REEL_METRICS = ("views", "reach", "likes", "comments", "shares", "saved")
+PHOTO_METRICS = ("views", "reach", "likes", "comments", "saved")
+
+
+def media_info(token, media_id):
+    """media_type, product type and the counters that live on the node itself."""
+    return _call("GET", media_id, token,
+                 fields="media_type,media_product_type,timestamp,permalink")
+
+
+def insights(token, media_id, metrics):
+    """-> {metric: value}. Raises like any other call; the caller retries with
+    a shorter list, because one bad metric name fails the whole request."""
+    d = _call("GET", f"{media_id}/insights", token, metric=",".join(metrics))
+    out = {}
+    for row in d.get("data", []):
+        vals = row.get("values") or [{}]
+        out[row["name"]] = vals[0].get("value")
+    return out

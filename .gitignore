@@ -13,3 +13,6 @@ brand/shots/
 brand/music/
 brand/music-unused/
 output/experiments/
+
+# measurements, not source: keeps growing daily and nobody reviews a diff of it
+assets/insights.jsonl
