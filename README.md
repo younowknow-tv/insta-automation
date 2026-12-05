@@ -55,3 +55,31 @@ Each script JSON carries its own `avoid` field. Read it before you record.
 - The tag line `हर चीज़ की एक कहानी है` uses the **same audio file** every video.
   Record it once into `brand/tagline.wav`; never let the pipeline regenerate it.
 - No video publishes without a source in the pinned comment. Hard rule, not a preference.
+
+## Where this lives, and why it matters
+
+`~/Projects/Insta_Automation` — **not** `~/Downloads`.
+
+macOS protects `~/Downloads` under its privacy system. You inherit permission
+for anything you launch yourself, but **background jobs do not**: a launchd
+agent running from there cannot read even its own virtualenv, so the scheduled
+poster and the stats collector fail before they start. Moving the project out
+is what makes unattended running possible at all.
+
+If it ever moves again, re-run `python factory.py install` — the launch agents
+hardcode the path they were generated with.
+
+## The unattended loop
+
+| Agent | What it does | When |
+|---|---|---|
+| `tv.younowknow.factory.post` | posts the next ready reel | 10:30 and 11:30 local, which brackets 9pm IST across US daylight saving; `post()` enforces the real window |
+| `tv.younowknow.factory.stats` | records every post's numbers | every 6 hours |
+| `tv.younowknow.factory.board` | serves the board | always, on localhost:8787 |
+
+Install or remove all three with `python factory.py install` / `uninstall`.
+Logs land in `output/*.log`.
+
+Note: the experiment scripts still read their source footage from
+`~/Downloads` (`IMG_7804-7806`, `IMG_8003`, `IMG_8076`). Those clips did not
+move with the project and remain one folder-cleanup away from gone.
