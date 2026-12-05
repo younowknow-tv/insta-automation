@@ -14,6 +14,7 @@ these anywhere.
 |---|---|---|
 | ASMR kadhi-chawal | `asmr_food.py` | **approved 2026-11-24, held — do not post.** For a NEW channel, not now_you_know.tv. Unbranded; `CHANNEL = ""` until the channel is named. |
 | Wedding scene swap | `wedding_scene.py` + `PersonMask.swift` | **built 2026-11-28, not posted.** `IMG_8076.MOV` — two people eating in a cafe, put in front of a marigold wall. |
+| Chat-thread skit | `chat_skit.py` | **demo 2026-12-04.** The dishwashing con told as a WhatsApp thread — no actors, no camera. Bubbles are ASS vector shapes; the photo in the thread is a real frame of IMG_8003. |
 | World's fastest data transfer | `fastest.py` | built 2026-11-10, never posted. Three open points were never settled: silence over Gaurav's clip, trimming its dull first ~5s, and consent for the identifiable people in it. |
 
 ## wedding_scene.py — how far the matte goes
