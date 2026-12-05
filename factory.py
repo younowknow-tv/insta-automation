@@ -1,0 +1,532 @@
+#!/usr/bin/env python3
+"""Reel Factory — the unattended loop: queue, parking lot, posting window, board.
+
+    python factory.py board              # serve the board at localhost:8787
+    python factory.py post               # the 9pm IST job (cron calls this)
+    python factory.py queue              # print the queue as text
+    python factory.py park 25-amsterdam --reason "sex-and-society"
+    python factory.py approve 25-amsterdam
+    python factory.py deny 25-amsterdam
+
+STATES
+------
+    scripted -> rendered -> ready ------------> posted
+                         \\-> parked -> approved -> posted
+                                     \\-> denied
+
+`ready` posts itself. `parked` never does, no matter how long it waits — it
+needs a human decision first, taken on the board or with `approve`/`deny`.
+
+WHAT GETS PARKED
+----------------
+Set by PARK_RULES below, and the standing instruction is wider than the rules:
+park anything that looks like it needs a second pair of eyes. The cost of
+parking something unnecessarily is that Gaurav clicks a button. The cost of
+auto-posting something that should not have gone out is a strike on a Creator
+account — and the API app, and therefore this whole pipeline, dies with that
+account. Those costs are not close, so when in doubt, park it.
+
+THE POSTING WINDOW
+------------------
+Every other day at 9pm IST. If the machine was asleep, the slot is MISSED, not
+made up: posting a reel at 4am IST to an Indian audience wastes it. The miss is
+written to the run ledger so the board can show it rather than it looking like
+nothing happened.
+"""
+import argparse, datetime as dt, json, subprocess, sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from pipeline import config as C
+
+IST = ZoneInfo("Asia/Kolkata")
+QUEUE = C.ASSETS / "queue.json"
+RUNS = C.ASSETS / "runs.jsonl"
+PUBLISHED = C.ASSETS / "published.json"
+SERIES = C.ASSETS / "insights.jsonl"
+SCRIPTS = C.SCRIPTS
+BOARD_PORT = 8787
+
+# Post only inside this window, IST. Outside it the slot is logged as missed.
+WINDOW = (21, 0), (23, 30)
+MIN_HOURS_BETWEEN = 40          # "every other day", with slack for a late run
+BANK_FLOOR = 3                  # below this the board shouts
+
+# Themes and words that always park. Deliberately broad — see the docstring.
+PARK_THEMES = {"sex-and-society", "body-and-science", "mythology-and-ritual"}
+PARK_WORDS = ("sex", "लिंग", "यौन", "मृत्यु", "धर्म", "जाति", "शराब", "ड्रग")
+
+
+def _load(p, default):
+    return json.loads(p.read_text()) if p.exists() else default
+
+
+def _save(p, obj):
+    p.write_text(json.dumps(obj, indent=1, ensure_ascii=False))
+
+
+def _log(**row):
+    row["at"] = dt.datetime.now(dt.timezone.utc).isoformat()
+    with RUNS.open("a") as f:
+        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def _runs():
+    if not RUNS.exists():
+        return []
+    return [json.loads(l) for l in RUNS.read_text().splitlines() if l.strip()]
+
+
+def why_park(spec):
+    """-> a reason string, or None. Erring towards parking is the point."""
+    if spec.get("theme") in PARK_THEMES:
+        return f"theme '{spec['theme']}' needs a look"
+    blob = " ".join([spec.get("title_hi", ""), spec.get("title_en", ""),
+                     spec.get("caption", "")] +
+                    [b.get("line", "") for b in spec.get("beats", [])]).lower()
+    for w in PARK_WORDS:
+        if w.lower() in blob:
+            return f"mentions '{w}'"
+    return None
+
+
+def sync():
+    """Fold every script on disk into the queue, and mark what is rendered."""
+    q = _load(QUEUE, {})
+    pub = _load(PUBLISHED, {})
+    for f in sorted(SCRIPTS.glob("*.json")):
+        spec = json.loads(f.read_text())
+        sid = spec["id"]
+        row = q.setdefault(sid, {"added": dt.datetime.now(IST).isoformat()})
+        row["theme"] = spec.get("theme", "?")
+        row["title"] = spec.get("title_hi") or spec.get("title_en", sid)
+        # pack.py moves a finished reel into output/<id>/, so a bank reel has
+        # no loose mp4 at the top level. Checking only the top level marked the
+        # whole bank as unrendered.
+        rendered = ((C.OUTPUT / f"{sid}.mp4").exists()
+                    or (C.OUTPUT / sid / f"{sid}.mp4").exists())
+
+        # The six earliest posts went out before the API path and carry no
+        # media_id. They are still posted; absence of an id is not absence of
+        # a post.
+        if sid in pub:
+            row["state"] = "posted"
+            row["permalink"] = pub[sid].get("permalink", "")
+            row["pinned"] = pub[sid].get("pinned", False)
+            row["tracked"] = bool(pub[sid].get("media_id"))
+        elif row.get("state") in ("parked", "approved", "denied"):
+            pass                                   # a human decided; leave it
+        elif not rendered:
+            row["state"] = "scripted"
+        else:
+            reason = why_park(spec)
+            if reason:
+                row["state"] = "parked"
+                row["reason"] = reason
+            else:
+                row["state"] = "ready"
+    _save(QUEUE, q)
+    return q
+
+
+def set_state(sid, state, reason=None):
+    q = _load(QUEUE, {})
+    if sid not in q:
+        sys.exit(f"{sid} is not in the queue — run `factory.py queue` first")
+    q[sid]["state"] = state
+    if reason:
+        q[sid]["reason"] = reason
+    q[sid]["decided_at"] = dt.datetime.now(IST).isoformat()
+    _save(QUEUE, q)
+    _log(action=state, id=sid, reason=reason)
+    return q[sid]
+
+
+def mark_pinned(sid):
+    """The API cannot pin a comment, so Gaurav does it by hand and tells the
+    board. Without this the 'needs pinning' count could only ever go up."""
+    pub = _load(PUBLISHED, {})
+    if sid in pub:
+        pub[sid]["pinned"] = True
+        _save(PUBLISHED, pub)
+        _log(action="pinned", id=sid)
+
+
+def bank(q=None):
+    """Reels that may post themselves, oldest first."""
+    q = q or _load(QUEUE, {})
+    return sorted([s for s, r in q.items() if r.get("state") in ("ready", "approved")])
+
+
+def _in_window(now):
+    (h1, m1), (h2, m2) = WINDOW
+    start = now.replace(hour=h1, minute=m1, second=0, microsecond=0)
+    end = now.replace(hour=h2, minute=m2, second=0, microsecond=0)
+    return start <= now <= end
+
+
+def _hours_since_last_post():
+    """Newest of: a posted run, or a timestamp in the publish ledger.
+
+    The run ledger starts empty, and every post made before this file existed
+    lives only in published.json. Reading runs alone made a channel with 20
+    posts look like it had never posted anything.
+    """
+    stamps = [r["at"] for r in _runs() if r.get("result") == "posted"]
+    stamps += [v["at"] for v in _load(PUBLISHED, {}).values() if v.get("at")]
+    if not stamps:
+        return 1e9
+    last = max(dt.datetime.fromisoformat(t) for t in stamps)
+    return (dt.datetime.now(dt.timezone.utc) - last).total_seconds() / 3600
+
+
+def post(force=False, dry=False):
+    now = dt.datetime.now(IST)
+    q = sync()
+
+    if not force and not _in_window(now):
+        _log(action="post", result="missed",
+             reason=f"ran at {now:%H:%M} IST, window is "
+                    f"{WINDOW[0][0]:02d}:{WINDOW[0][1]:02d}-{WINDOW[1][0]:02d}:{WINDOW[1][1]:02d}")
+        print(f"  missed: {now:%H:%M} IST is outside the posting window")
+        return
+
+    gap = _hours_since_last_post()
+    if not force and gap < MIN_HOURS_BETWEEN:
+        _log(action="post", result="skipped",
+             reason=f"only {gap:.0f}h since the last post, floor is {MIN_HOURS_BETWEEN}h")
+        print(f"  skipped: last post was {gap:.0f}h ago")
+        return
+
+    ready = bank(q)
+    if not ready:
+        parked = [s for s, r in q.items() if r.get("state") == "parked"]
+        _log(action="post", result="empty",
+             reason=f"nothing ready; {len(parked)} parked awaiting approval")
+        print(f"  nothing to post. {len(parked)} parked: {', '.join(parked) or '—'}")
+        return
+
+    sid = ready[0]
+    if dry:
+        print(f"  would post {sid}")
+        return
+    r = subprocess.run([sys.executable, "publish.py", sid],
+                       cwd=str(C.ROOT), capture_output=True, text=True)
+    sys.stdout.write(r.stdout[-1200:])
+    if r.returncode != 0:
+        _log(action="post", result="failed", id=sid, reason=r.stderr[-300:])
+        print(f"  FAILED {sid}")
+        return
+    _log(action="post", result="posted", id=sid)
+    sync()
+
+
+# ---------------------------------------------------------------- the board
+
+def _perf():
+    if not SERIES.exists():
+        return {}
+    latest = {}
+    for line in SERIES.read_text().splitlines():
+        if line.strip():
+            r = json.loads(line)
+            latest[r["id"]] = r
+    return latest
+
+
+def board_html():
+    q = sync()
+    perf = _perf()
+    runs = list(reversed(_runs()))[:14]
+    pub = _load(PUBLISHED, {})
+    ready, parked = bank(q), [s for s, r in q.items() if r.get("state") == "parked"]
+    posted = [s for s, r in q.items() if r.get("state") == "posted"]
+    # Only posts we can actually link to. The six pre-API ones have no
+    # permalink and no media id, so listing them forever helps nobody.
+    unpinned = [s for s in posted
+                if pub.get(s, {}).get("permalink") and not pub[s].get("pinned")]
+    gap = _hours_since_last_post()
+    due = max(0, MIN_HOURS_BETWEEN - gap)
+
+    def rows_parked():
+        if not parked:
+            return "<p class=muted>Nothing waiting. The queue posts itself.</p>"
+        out = []
+        for s in sorted(parked):
+            r = q[s]
+            out.append(f"""<div class=card>
+              <div><b>{s}</b> <span class=muted>{r.get('theme','')}</span>
+                <div>{r.get('title','')}</div>
+                <div class=why>parked — {r.get('reason','needs a look')}</div></div>
+              <div class=btns>
+                <button class=ok onclick="act('{s}','approved')">Approve</button>
+                <button class=no onclick="act('{s}','denied')">Deny</button>
+              </div></div>""")
+        return "\n".join(out)
+
+    def rows_pin():
+        # Built here rather than inline: an f-string expression cannot contain
+        # a backslash on this Python, and the button needs escaped quotes.
+        if not unpinned:
+            return "<p class=muted>All pinned.</p>"
+        out = []
+        for s in sorted(unpinned):
+            link = pub[s]["permalink"]
+            out.append(
+                "<div class=card><div><b>" + s + "</b> "
+                "<a href='" + link + "' target=_blank>open on Instagram</a></div>"
+                "<div class=btns><button class=ok onclick=\"pin('" + s + "')\">"
+                "Pinned it</button></div></div>")
+        return "\n".join(out)
+
+    def rows_perf():
+        if not perf:
+            return "<tr><td colspan=6 class=muted>No readings yet — run stats.py</td></tr>"
+        rs = sorted([r for r in perf.values() if not r.get("error")],
+                    key=lambda r: -(r.get("views") or 0))
+        out = []
+        for r in rs:
+            v = r.get("views") or 0
+            sh, sv = r.get("shares") or 0, r.get("saved") or 0
+            per = f"{(sh+sv)/v*1000:.1f}" if v else "—"
+            out.append(f"<tr><td>{r['id']}</td><td class=n>{v}</td>"
+                       f"<td class=n>{r.get('reach') or 0}</td><td class=n>{r.get('likes') or 0}</td>"
+                       f"<td class=n>{sh}</td><td class=n>{per}</td></tr>")
+        return "\n".join(out)
+
+    def rows_runs():
+        if not runs:
+            return "<p class=muted>No runs yet.</p>"
+        out = []
+        for r in runs:
+            when = r["at"][:16].replace("T", " ")
+            res = r.get("result") or r.get("action")
+            cls = {"posted": "ok", "missed": "warn", "empty": "warn",
+                   "failed": "bad", "denied": "bad"}.get(res, "")
+            out.append(f"<div class=run><span class='tag {cls}'>{res}</span>"
+                       f"<span class=muted>{when}</span> {r.get('id','')} "
+                       f"<span class=muted>{r.get('reason','')}</span></div>")
+        return "\n".join(out)
+
+    warn = ""
+    if len(ready) < BANK_FLOOR:
+        warn = (f"<div class=alert>Bank is down to <b>{len(ready)}</b>. "
+                f"Below {BANK_FLOOR} the schedule runs dry.</div>")
+
+    return f"""<!DOCTYPE html>
+<html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Reel Factory</title>
+<style>
+ :root {{ color-scheme: dark; --bg:#0e1116; --card:#171c23; --line:#242c36;
+          --ink:#e6edf3; --muted:#8b949e; --ok:#2ea043; --bad:#c93c37; --warn:#b08800; }}
+ *{{box-sizing:border-box}}
+ body{{margin:0;background:var(--bg);color:var(--ink);
+   font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:28px}}
+ h1{{font-size:20px;margin:0 0 4px}} h2{{font-size:14px;text-transform:uppercase;
+   letter-spacing:.08em;color:var(--muted);margin:32px 0 12px;font-weight:600}}
+ .strip{{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}}
+ .stat{{background:var(--card);border:1px solid var(--line);border-radius:10px;
+   padding:12px 16px;min-width:116px}}
+ .stat b{{display:block;font-size:24px;line-height:1.2}}
+ .stat span{{color:var(--muted);font-size:12px}}
+ .card{{background:var(--card);border:1px solid var(--line);border-radius:10px;
+   padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;
+   gap:16px;align-items:center;flex-wrap:wrap}}
+ .why{{color:var(--warn);font-size:13px;margin-top:4px}}
+ .btns{{display:flex;gap:8px}}
+ button{{border:0;border-radius:8px;padding:9px 18px;font-size:14px;cursor:pointer;
+   font-weight:600;color:#fff}}
+ .ok{{background:var(--ok)}} .no{{background:var(--bad)}}
+ table{{width:100%;border-collapse:collapse;font-size:14px}}
+ th{{text-align:left;color:var(--muted);font-weight:600;font-size:12px;
+   text-transform:uppercase;letter-spacing:.05em;padding:6px 8px}}
+ td{{padding:7px 8px;border-top:1px solid var(--line)}} td.n{{text-align:right}}
+ .muted{{color:var(--muted)}}
+ .run{{padding:7px 0;border-top:1px solid var(--line);font-size:14px}}
+ .tag{{display:inline-block;min-width:62px;font-size:11px;font-weight:700;
+   text-transform:uppercase;letter-spacing:.05em;margin-right:10px;color:var(--muted)}}
+ .tag.ok{{color:var(--ok)}} .tag.bad{{color:var(--bad)}} .tag.warn{{color:var(--warn)}}
+ .alert{{background:#3a2a00;border:1px solid var(--warn);border-radius:10px;
+   padding:12px 16px;margin:14px 0}}
+ ul{{margin:0;padding-left:20px}} li{{margin:3px 0}}
+ @media (max-width:560px){{ body{{padding:16px}} }}
+</style></head><body>
+<h1>Reel Factory</h1>
+<div class=muted>{dt.datetime.now(IST):%a %d %b, %H:%M} IST · posts every other day at 9pm IST</div>
+{warn}
+<div class=strip>
+  <div class=stat><b>{len(ready)}</b><span>ready to post</span></div>
+  <div class=stat><b>{len(parked)}</b><span>awaiting you</span></div>
+  <div class=stat><b>{len(posted)}</b><span>posted</span></div>
+  <div class=stat><b>{due:.0f}h</b><span>until next due</span></div>
+  <div class=stat><b>{len(unpinned)}</b><span>need pinning</span></div>
+</div>
+
+<h2>Parking lot — needs your call</h2>
+{rows_parked()}
+
+<h2>Ready to post, oldest first</h2>
+{"<ul>" + "".join(f"<li>{s} <span class=muted>{q[s].get('title','')}</span></li>" for s in ready) + "</ul>" if ready else "<p class=muted>Bank is empty.</p>"}
+
+<h2>Needs pinning by hand</h2>
+{rows_pin()}
+
+<h2>Last runs</h2>
+{rows_runs()}
+
+<h2>Performance</h2>
+<table><tr><th>post</th><th class=n>views</th><th class=n>reach</th>
+<th class=n>likes</th><th class=n>shares</th><th class=n>per 1k</th></tr>
+{rows_perf()}</table>
+<p class=muted>per 1k = (shares + saves) per 1,000 views. Under ~40 posts,
+treat any pattern as a hunch rather than a finding.</p>
+
+<script>
+async function act(id, decision) {{
+  await fetch('/decide?id=' + encodeURIComponent(id) + '&d=' + decision, {{method:'POST'}});
+  location.reload();
+}}
+async function pin(id) {{
+  await fetch('/pinned?id=' + encodeURIComponent(id), {{method:'POST'}});
+  location.reload();
+}}
+</script>
+</body></html>"""
+
+
+def serve():
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from urllib.parse import urlparse, parse_qs
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            body = board_html().encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):
+            u = urlparse(self.path)
+            qs = parse_qs(u.query)
+            sid = qs.get("id", [""])[0]
+            if u.path == "/decide":
+                d = qs.get("d", [""])[0]
+                if d in ("approved", "denied") and sid:
+                    set_state(sid, d)
+            elif u.path == "/pinned" and sid:
+                mark_pinned(sid)
+            self.send_response(204)
+            self.end_headers()
+
+    # localhost only: the board shows unpublished work and performance data,
+    # and binding it to the network would put that on the Wi-Fi.
+    srv = HTTPServer(("127.0.0.1", BOARD_PORT), H)
+    print(f"  board on http://localhost:{BOARD_PORT}  (ctrl-c to stop)")
+    srv.serve_forever()
+
+
+# ------------------------------------------------------------- scheduling
+
+AGENTS = {
+    # This Mac runs on US Eastern, so 9pm IST is 10:30 local in winter and
+    # 11:30 in summer. Rather than track US daylight saving, fire at BOTH and
+    # let post() decide: it only acts inside the IST window, and the 40-hour
+    # floor stops the second firing double-posting. Same guard makes a late
+    # wake harmless — launchd runs the missed job, post() sees it is 2am IST
+    # and logs a miss instead of posting into the night.
+    "post": {"args": ["factory.py", "post"],
+             "cal": [{"Hour": 10, "Minute": 30}, {"Hour": 11, "Minute": 30}]},
+    "stats": {"args": ["stats.py"], "interval": 21600},   # 4 readings a day
+    "board": {"args": ["factory.py", "board"], "keepalive": True},
+}
+LABEL = "tv.younowknow.factory"
+
+
+def _plist(name, spec):
+    py = str(Path(sys.executable))
+    args = "".join(f"\n    <string>{a}</string>"
+                   for a in [py] + [str(C.ROOT / spec["args"][0])] + spec["args"][1:])
+    extra = ""
+    if "cal" in spec:
+        items = "".join(
+            "\n    <dict>" + "".join(f"<key>{k}</key><integer>{v}</integer>"
+                                     for k, v in c.items()) + "</dict>"
+            for c in spec["cal"])
+        extra = f"  <key>StartCalendarInterval</key>\n  <array>{items}\n  </array>\n"
+    if "interval" in spec:
+        extra = f"  <key>StartInterval</key><integer>{spec['interval']}</integer>\n"
+    if spec.get("keepalive"):
+        extra += "  <key>KeepAlive</key><true/>\n  <key>RunAtLoad</key><true/>\n"
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+ "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>{LABEL}.{name}</string>
+  <key>ProgramArguments</key>
+  <array>{args}
+  </array>
+  <key>WorkingDirectory</key><string>{C.ROOT}</string>
+{extra}  <key>StandardOutPath</key><string>{C.ROOT}/output/{name}.log</string>
+  <key>StandardErrorPath</key><string>{C.ROOT}/output/{name}.log</string>
+</dict></plist>
+"""
+
+
+def install(remove=False):
+    d = Path.home() / "Library" / "LaunchAgents"
+    d.mkdir(parents=True, exist_ok=True)
+    for name, spec in AGENTS.items():
+        f = d / f"{LABEL}.{name}.plist"
+        subprocess.run(["launchctl", "unload", str(f)], capture_output=True)
+        if remove:
+            f.unlink(missing_ok=True)
+            print(f"  removed {f.name}")
+            continue
+        f.write_text(_plist(name, spec))
+        r = subprocess.run(["launchctl", "load", str(f)], capture_output=True, text=True)
+        print(f"  {'loaded ' if r.returncode == 0 else 'FAILED '}{f.name} {r.stderr.strip()}")
+    if not remove:
+        print(f"\n  board: http://localhost:{BOARD_PORT}")
+        print("  logs:  output/post.log, output/stats.log, output/board.log")
+        print("  undo:  python factory.py uninstall")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("board")
+    p = sub.add_parser("post"); p.add_argument("--force", action="store_true")
+    p.add_argument("--dry-run", action="store_true")
+    sub.add_parser("queue")
+    sub.add_parser("install")
+    sub.add_parser("uninstall")
+    for name in ("park", "approve", "deny"):
+        s = sub.add_parser(name); s.add_argument("id")
+        if name == "park":
+            s.add_argument("--reason", default="needs a look")
+    a = ap.parse_args()
+
+    if a.cmd == "board":
+        serve()
+    elif a.cmd == "install":
+        install()
+    elif a.cmd == "uninstall":
+        install(remove=True)
+    elif a.cmd == "post":
+        post(force=a.force, dry=a.dry_run)
+    elif a.cmd == "queue":
+        for sid, r in sorted(sync().items()):
+            flag = f"  <- {r['reason']}" if r.get("reason") and r["state"] == "parked" else ""
+            print(f"  {r['state']:<9} {sid:<18} {r.get('theme',''):<22}{flag}")
+    elif a.cmd == "park":
+        set_state(a.id, "parked", a.reason)
+    elif a.cmd == "approve":
+        set_state(a.id, "approved")
+    elif a.cmd == "deny":
+        set_state(a.id, "denied")

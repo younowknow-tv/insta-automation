@@ -16,3 +16,6 @@ output/experiments/
 
 # measurements, not source: keeps growing daily and nobody reviews a diff of it
 assets/insights.jsonl
+assets/queue.json
+assets/runs.jsonl
+output/*.log
