@@ -5,14 +5,35 @@ reachable for the ~minute the fetch takes. GitHub release assets are free, need
 no new account, and sit in the same place the Phase 2 cron will already be
 running. Swap in R2/S3 by writing another function with this signature.
 """
-import json, subprocess, shutil, requests
+import json, os, subprocess, shutil, requests
 from .. import config as C
+
+# launchd hands an agent PATH=/usr/bin:/bin:/usr/sbin:/sbin — no Homebrew in it.
+# So `shutil.which("gh")` came back empty under the scheduler and every
+# unattended post died on "gh CLI missing", while the identical command worked
+# by hand in a terminal. Resolve the binary ourselves rather than inherit a
+# PATH we do not control.
+GH_PATHS = ("/opt/homebrew/bin/gh", "/usr/local/bin/gh", "/usr/bin/gh")
+
+
+def gh_bin():
+    """-> absolute path to gh, or None."""
+    override = os.getenv("GH_BIN")
+    if override and os.access(override, os.X_OK):
+        return override
+    return shutil.which("gh") or next(
+        (p for p in GH_PATHS if os.access(p, os.X_OK)), None)
 
 
 def _gh(*args):
-    if not shutil.which("gh"):
-        raise RuntimeError("gh CLI missing — brew install gh && gh auth login")
-    r = subprocess.run(["gh", *args], capture_output=True, text=True)
+    exe = gh_bin()
+    if not exe:
+        raise RuntimeError(
+            "gh CLI not found. Looked at $GH_BIN, PATH "
+            f"({os.getenv('PATH', '')}) and {', '.join(GH_PATHS)}. "
+            "Install it with `brew install gh && gh auth login`, or set GH_BIN "
+            "in .env to its full path.")
+    r = subprocess.run([exe, *args], capture_output=True, text=True)
     return r.returncode, r.stdout.strip(), r.stderr.strip()
 
 

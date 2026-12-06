@@ -299,6 +299,22 @@ def post_now(sid):
     return True, sid
 
 
+def _why(r):
+    """The message a human needs out of a failed run, not whichever stream
+    happened to be non-empty.
+
+    `r.stderr or r.stdout` looked reasonable and was wrong: urllib3 prints a
+    LibreSSL warning to stderr on this Python, so stderr was never empty and
+    the real error was thrown away every time. The first unattended post
+    failure recorded nothing but that warning.
+    """
+    noise = ("NotOpenSSLWarning", "warnings.warn", "urllib3/__init__.py")
+    lines = [l.strip() for l in (r.stdout + "\n" + r.stderr).splitlines()
+             if l.strip() and not any(n in l for n in noise)]
+    loud = [l for l in lines if l.startswith("FAILED") or "rror" in l]
+    return ((loud or lines or ["no output"])[-1])[:300]
+
+
 def post(force=False, dry=False, only=None):
     """The scheduled job. `only` is the board's Post now: one named reel, now."""
     now = dt.datetime.now(IST)
@@ -347,8 +363,7 @@ def post(force=False, dry=False, only=None):
                        cwd=str(C.ROOT), capture_output=True, text=True)
     sys.stdout.write(r.stdout[-1200:])
     if r.returncode != 0:
-        _log(action="post", result="failed", id=sid,
-             reason=(r.stderr or r.stdout)[-300:], **mark)
+        _log(action="post", result="failed", id=sid, reason=_why(r), **mark)
         print(f"  FAILED {sid}")
         return
     _log(action="post", result="posted", id=sid, **mark)
@@ -693,12 +708,18 @@ AGENTS = {
     "board": {"args": ["factory.py", "board"], "keepalive": True},
 }
 LABEL = "tv.younowknow.factory"
+# launchd's default PATH has no Homebrew, which is where gh lives. Belt and
+# braces with host.gh_bin(): fixing only one of the two leaves the next
+# Homebrew dependency to fail the same way, at 9pm, unattended.
+AGENT_PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 
 def _plist(name, spec):
     py = str(Path(sys.executable))
+    # -u: without it a long-running agent's prints sit in a block buffer and
+    # output/board.log stays empty for hours — exactly when you need it.
     args = "".join(f"\n    <string>{a}</string>"
-                   for a in [py] + [str(C.ROOT / spec["args"][0])] + spec["args"][1:])
+                   for a in [py, "-u"] + [str(C.ROOT / spec["args"][0])] + spec["args"][1:])
     extra = ""
     if "cal" in spec:
         items = "".join(
@@ -719,6 +740,8 @@ def _plist(name, spec):
   <array>{args}
   </array>
   <key>WorkingDirectory</key><string>{C.ROOT}</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>{AGENT_PATH}</string></dict>
 {extra}  <key>StandardOutPath</key><string>{C.ROOT}/output/{name}.log</string>
   <key>StandardErrorPath</key><string>{C.ROOT}/output/{name}.log</string>
 </dict></plist>
