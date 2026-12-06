@@ -54,7 +54,8 @@ BANK_FLOOR = 3                  # below this the board shouts
 
 # Themes and words that always park. Deliberately broad — see the docstring.
 PARK_THEMES = {"sex-and-society", "body-and-science", "mythology-and-ritual"}
-PARK_WORDS = ("sex", "लिंग", "यौन", "मृत्यु", "धर्म", "जाति", "शराब", "ड्रग")
+PARK_WORDS = ("sex", "red light", "लिंग", "यौन", "वेश्या", "देह", "शरीर",
+              "मृत्यु", "धर्म", "जाति", "शराब", "ड्रग", "नशा")
 
 
 def _load(p, default):
@@ -78,7 +79,18 @@ def _runs():
 
 
 def why_park(spec):
-    """-> a reason string, or None. Erring towards parking is the point."""
+    """-> a reason string, or None. Erring towards parking is the point.
+
+    The `review` field on the script comes FIRST and is the real mechanism.
+    Everything below it is a backstop. Learned the hard way: 25-amsterdam, a
+    reel about sex work, came out `ready` because it was filed under
+    money-and-trade and written with euphemism, so neither the theme list nor
+    the word list caught it. A heuristic cannot be the thing standing between
+    an unattended poster and a sensitive topic — whoever writes the script has
+    to be able to say so outright.
+    """
+    if spec.get("review"):
+        return str(spec["review"])
     if spec.get("theme") in PARK_THEMES:
         return f"theme '{spec['theme']}' needs a look"
     blob = " ".join([spec.get("title_hi", ""), spec.get("title_en", ""),
@@ -125,6 +137,17 @@ def sync():
                 row["reason"] = reason
             else:
                 row["state"] = "ready"
+
+    # Decisions are replayed from the run ledger, not just held in queue.json.
+    # Deleting that file to rebuild the queue silently threw away a Deny that
+    # Gaurav had already clicked. A human decision is the most expensive data
+    # in this system; it must survive losing the file that caches it.
+    for ev in _runs():
+        if ev.get("action") in ("approved", "denied") and ev.get("id") in q:
+            row = q[ev["id"]]
+            if row.get("state") in ("parked", "ready", "approved", "denied"):
+                row["state"] = ev["action"]
+                row["decided_at"] = ev["at"]
     _save(QUEUE, q)
     return q
 
@@ -140,6 +163,14 @@ def set_state(sid, state, reason=None):
     _save(QUEUE, q)
     _log(action=state, id=sid, reason=reason)
     return q[sid]
+
+
+def video_path(sid):
+    """pack.py moves a finished reel into output/<id>/, so look in both."""
+    for c in (C.OUTPUT / f"{sid}.mp4", C.OUTPUT / sid / f"{sid}.mp4"):
+        if c.exists():
+            return c
+    return None
 
 
 def mark_pinned(sid):
@@ -254,8 +285,15 @@ def board_html():
         out = []
         for s in sorted(parked):
             r = q[s]
+            # preload=none so ten parked reels do not all start downloading
+            # the moment the board opens
+            player = (f"<video class=vid controls preload=none "
+                      f"src='/video?id={s}'></video>") if video_path(s) else (
+                      "<div class='vid muted' style='display:grid;place-items:center'>"
+                      "not rendered yet</div>")
             out.append(f"""<div class=card>
-              <div><b>{s}</b> <span class=muted>{r.get('theme','')}</span>
+              {player}
+              <div class=grow><b>{s}</b> <span class=muted>{r.get('theme','')}</span>
                 <div>{r.get('title','')}</div>
                 <div class=why>parked — {r.get('reason','needs a look')}</div></div>
               <div class=btns>
@@ -263,6 +301,16 @@ def board_html():
                 <button class=no onclick="act('{s}','denied')">Deny</button>
               </div></div>""")
         return "\n".join(out)
+
+    def rows_ready():
+        if not ready:
+            return "<p class=muted>Bank is empty.</p>"
+        out = []
+        for s in ready:
+            link = (f" <a href='/video?id={s}' target=_blank>watch</a>"
+                    if video_path(s) else "")
+            out.append(f"<li>{s} <span class=muted>{q[s].get('title','')}</span>{link}</li>")
+        return "<ul>" + "".join(out) + "</ul>"
 
     def rows_pin():
         # Built here rather than inline: an f-string expression cannot contain
@@ -334,6 +382,10 @@ def board_html():
    padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;
    gap:16px;align-items:center;flex-wrap:wrap}}
  .why{{color:var(--warn);font-size:13px;margin-top:4px}}
+ .vid{{width:124px;height:220px;border-radius:8px;background:#000;flex:none;
+   object-fit:cover;font-size:12px;text-align:center}}
+ .grow{{flex:1;min-width:180px}}
+ a{{color:#58a6ff}}
  .btns{{display:flex;gap:8px}}
  button{{border:0;border-radius:8px;padding:9px 18px;font-size:14px;cursor:pointer;
    font-weight:600;color:#fff}}
@@ -367,7 +419,7 @@ def board_html():
 {rows_parked()}
 
 <h2>Ready to post, oldest first</h2>
-{"<ul>" + "".join(f"<li>{s} <span class=muted>{q[s].get('title','')}</span></li>" for s in ready) + "</ul>" if ready else "<p class=muted>Bank is empty.</p>"}
+{rows_ready()}
 
 <h2>Needs pinning by hand</h2>
 {rows_pin()}
@@ -403,7 +455,47 @@ def serve():
         def log_message(self, *a):
             pass
 
+        def _send_file(self, path):
+            """Byte-range support is not optional: Safari will not play a video
+            from a server that answers a Range request with the whole file."""
+            size = path.stat().st_size
+            rng = self.headers.get("Range", "")
+            start, length, code = 0, size, 200
+            if rng.startswith("bytes="):
+                a, _, b = rng[6:].partition("-")
+                start = int(a) if a else 0
+                end = min(int(b), size - 1) if b else size - 1
+                length, code = end - start + 1, 206
+            self.send_response(code)
+            if code == 206:
+                self.send_header("Content-Range",
+                                 f"bytes {start}-{start + length - 1}/{size}")
+            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Length", str(length))
+            self.end_headers()
+            try:
+                with path.open("rb") as f:
+                    f.seek(start)
+                    left = length
+                    while left > 0:
+                        chunk = f.read(min(1 << 16, left))
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+                        left -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass          # the browser seeked or closed the tab; normal
+
         def do_GET(self):
+            from urllib.parse import urlparse, parse_qs
+            u = urlparse(self.path)
+            if u.path == "/video":
+                sid = parse_qs(u.query).get("id", [""])[0]
+                path = video_path(sid) if sid else None
+                if not path:
+                    self.send_response(404); self.end_headers(); return
+                return self._send_file(path)
             body = board_html().encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")

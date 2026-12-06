@@ -17,8 +17,16 @@
       "kind": "auto",
       "shots": 2,
       "queries": [
-        {"q": "amsterdam canal night reflections", "kind": "video", "must": "amsterdam"},
-        {"q": "neon lights wet street night", "kind": "video", "must": "neon"}
+        {
+          "q": "amsterdam canal night reflections",
+          "kind": "video",
+          "must": "amsterdam"
+        },
+        {
+          "q": "amsterdam street evening lights",
+          "kind": "video",
+          "must": "amsterdam"
+        }
       ]
     },
     {
@@ -27,14 +35,28 @@
       "line": "पहली ग़लतफ़हमी यही है कि सन दो हज़ार में ये काम क़ानूनी हुआ। हुआ ये था कि एक अक्टूबर दो हज़ार को नीदरलैंड्स ने चकलाघर चलाने पर लगी रोक हटाई। और उसकी जगह कोई एक राष्ट्रीय क़ानून नहीं आया — हर शहर अपना लाइसेंस सिस्टम चलाता है।",
       "mode": "MODERN",
       "query": null,
-      "onscreen": ["1 अक्टूबर 2000"],
+      "onscreen": [
+        "1 अक्टूबर 2000"
+      ],
       "note": "The precise thing that changed: the brothel ban was lifted, not 'prostitution legalised'. Regulation went to municipalities.",
       "kind": "auto",
       "shots": 3,
       "queries": [
-        {"q": "old law book pages turning", "kind": "video", "must": "book"},
-        {"q": "amsterdam city street daytime", "kind": "video", "must": "amsterdam"},
-        {"q": "government building europe facade", "kind": "video", "must": "building"}
+        {
+          "q": "old law book pages turning",
+          "kind": "video",
+          "must": "book"
+        },
+        {
+          "q": "amsterdam city street daytime",
+          "kind": "video",
+          "must": "amsterdam"
+        },
+        {
+          "q": "amsterdam canal houses architecture",
+          "kind": "video",
+          "must": "amsterdam"
+        }
       ]
     },
     {
@@ -43,14 +65,28 @@
       "line": "तो पैसा किसको मिलता है? तनख़्वाह किसी को नहीं मिलती। काम करने वाली महिला चैंबर ऑफ़ कॉमर्स में अपना रजिस्ट्रेशन कराती है — एक अकेली कारोबारी के तौर पर। फिर वो खिड़की वाला कमरा शिफ़्ट के हिसाब से किराए पर लेती है, और अपना टैक्स ख़ुद भरती है।",
       "mode": "MODERN",
       "query": null,
-      "onscreen": ["सैलरी नहीं — किराया"],
+      "onscreen": [
+        "सैलरी नहीं — किराया"
+      ],
       "note": "The core economic fact. Rent figures are NOT stated: published numbers range from about EUR 80 to EUR 165 a shift and the sources disagree.",
       "kind": "auto",
       "shots": 3,
       "queries": [
-        {"q": "business registration paperwork desk", "kind": "video", "must": "paperwork"},
-        {"q": "person filling tax form", "kind": "video", "must": "form"},
-        {"q": "keys handed over rental", "kind": "video", "must": "keys"}
+        {
+          "q": "business registration paperwork desk",
+          "kind": "video",
+          "must": "paperwork"
+        },
+        {
+          "q": "person filling tax form",
+          "kind": "video",
+          "must": "form"
+        },
+        {
+          "q": "keys handed over rental",
+          "kind": "video",
+          "must": "keys"
+        }
       ]
     },
     {
@@ -59,14 +95,28 @@
       "line": "और सबसे बड़ी ग़लतफ़हमी — हेल्थ सर्टिफ़िकेट वाली। लोग सोचते हैं कि वहाँ हर हफ़्ते जाँच ज़रूरी है, कोई कार्ड बनता है। नीदरलैंड्स में ऐसा कोई राष्ट्रीय नियम नहीं है। जाँच अपनी मर्ज़ी से होती है — सरकारी क्लीनिक में मुफ़्त और गुमनाम। स्वास्थ्य विभाग सलाह देता है कि साल में करीब चार बार करा लें। सलाह है, क़ानून नहीं।",
       "mode": "MODERN",
       "query": null,
-      "onscreen": ["सलाह — क़ानून नहीं"],
+      "onscreen": [
+        "सलाह — क़ानून नहीं"
+      ],
       "note": "The myth-break and the reason the reel exists. Say ADVISED, not required. Do not claim what individual clubs may or may not ask for: sources are thin and mixed on that.",
       "kind": "auto",
       "shots": 3,
       "queries": [
-        {"q": "medical laboratory blood sample testing", "kind": "video", "must": "laboratory"},
-        {"q": "hospital clinic corridor waiting", "kind": "video", "must": "clinic"},
-        {"q": "doctor writing notes clipboard", "kind": "video", "must": "doctor"}
+        {
+          "q": "medical laboratory blood sample testing",
+          "kind": "video",
+          "must": "laboratory"
+        },
+        {
+          "q": "nurse hospital corridor walking",
+          "kind": "video",
+          "must": "hospital"
+        },
+        {
+          "q": "doctor writing notes clipboard",
+          "kind": "video",
+          "must": "doctor"
+        }
       ]
     },
     {
@@ -75,13 +125,23 @@
       "line": "यानी वहाँ 'क़ानूनी' का मतलब है — इमारत का लाइसेंस, अपना रजिस्ट्रेशन, और टैक्स। न तनख़्वाह, न सरकारी सेहत का कार्ड। और ये व्यवस्था ठीक है या नहीं, इस पर बहस ख़ुद नीदरलैंड्स में आज भी चल रही है।",
       "mode": "MODERN",
       "query": null,
-      "onscreen": ["लाइसेंस · रजिस्ट्रेशन · टैक्स"],
+      "onscreen": [
+        "लाइसेंस · रजिस्ट्रेशन · टैक्स"
+      ],
       "note": "End on what the word means, and on the fact that the Dutch themselves still argue about it. No verdict from us.",
       "kind": "auto",
       "shots": 2,
       "queries": [
-        {"q": "amsterdam bridge canal evening", "kind": "video", "must": "amsterdam"},
-        {"q": "city council meeting room empty", "kind": "video", "must": "room"}
+        {
+          "q": "amsterdam bridge canal evening",
+          "kind": "video",
+          "must": "amsterdam"
+        },
+        {
+          "q": "city council meeting room empty",
+          "kind": "video",
+          "must": "room"
+        }
       ]
     },
     {
@@ -106,5 +166,6 @@
   "hook_text": [
     "एम्स्टर्डम में ये",
     "क़ानूनी है — पर कैसे?"
-  ]
+  ],
+  "review": "sex-and-society: never auto-posts, Gaurav approves every time"
 }
