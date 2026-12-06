@@ -3,6 +3,7 @@
 
     python factory.py board              # serve the board at localhost:8787
     python factory.py post               # the 9pm IST job (cron calls this)
+    python factory.py post --id 25-amsterdam   # the board's Post now, by hand
     python factory.py queue              # print the queue as text
     python factory.py park 25-amsterdam --reason "sex-and-society"
     python factory.py approve 25-amsterdam
@@ -156,12 +157,17 @@ def set_state(sid, state, reason=None):
     q = _load(QUEUE, {})
     if sid not in q:
         sys.exit(f"{sid} is not in the queue — run `factory.py queue` first")
+    again = q[sid].get("state") == state
     q[sid]["state"] = state
     if reason:
         q[sid]["reason"] = reason
     q[sid]["decided_at"] = dt.datetime.now(IST).isoformat()
     _save(QUEUE, q)
-    _log(action=state, id=sid, reason=reason)
+    # sync() rebuilds the queue by replaying this ledger, so every row here is
+    # read back as a decision. Re-affirming a state is not a new decision, and
+    # logging it again just prints the same line twice on the board.
+    if not again:
+        _log(action=state, id=sid, reason=reason)
     return q[sid]
 
 
@@ -211,9 +217,102 @@ def _hours_since_last_post():
     return (dt.datetime.now(dt.timezone.utc) - last).total_seconds() / 3600
 
 
-def post(force=False, dry=False):
+LOCAL = dt.datetime.now().astimezone().tzinfo
+
+
+def _firing_times(days=16):
+    """When the post job actually gets a chance, as IST datetimes.
+
+    launchd fires it on LOCAL clock times (see AGENTS), which drift an hour
+    against IST twice a year with US daylight saving. Projecting from the IST
+    window instead would show the wrong time for half the year.
+    """
+    today = dt.datetime.now(LOCAL).replace(second=0, microsecond=0)
+    for d in range(days):
+        for c in AGENTS["post"]["cal"]:
+            t = (today + dt.timedelta(days=d)).replace(
+                hour=c["Hour"], minute=c["Minute"])
+            yield t.astimezone(IST)
+
+
+def next_slots(q=None, n=5):
+    """-> [(sid, when_IST), ...]: when each banked reel is projected to post.
+
+    This replays the real loop rather than assuming "every other day": walk
+    the job's actual firing times, drop the ones post() would refuse, and hand
+    the survivors to the bank in order. That way the board cannot claim a date
+    the scheduler would not honour.
+    """
+    q = q or _load(QUEUE, {})
+    ids = bank(q)
+    if not ids:
+        return []
+    now = dt.datetime.now(IST)
+    gap = _hours_since_last_post()
+    last = None if gap > 1e6 else now - dt.timedelta(hours=gap)
+    out = []
+    for fire in _firing_times():
+        if fire <= now or not _in_window(fire):
+            continue
+        if last and (fire - last).total_seconds() / 3600 < MIN_HOURS_BETWEEN:
+            continue
+        out.append((ids[len(out)], fire))
+        last = fire
+        if len(out) >= min(n, len(ids)):
+            break
+    return out
+
+
+def _when(t):
+    """'tonight 10:00pm IST' — a date he can check against his own evening."""
+    days = (t.date() - dt.datetime.now(IST).date()).days
+    word = {0: "tonight", 1: "tomorrow"}.get(days) or f"{t:%a %-d %b}"
+    return f"{word} {t:%-I:%M%p}".replace("AM", "am").replace("PM", "pm") + " IST"
+
+
+# Post now runs on a thread, so the single-threaded board does not freeze for
+# the 30-60s an upload takes. One at a time: a double click must not double post.
+_INFLIGHT = {"id": None, "since": None}
+
+
+def post_now(sid):
+    """-> (ok, note). Post one reel immediately, ignoring window and floor.
+
+    Still refuses anything not in the bank: `parked` means a human has not
+    decided yet, and a button on a board is not that decision.
+    """
+    import threading
+    if _INFLIGHT["id"]:
+        return False, f"already posting {_INFLIGHT['id']}"
+    q = sync()
+    if sid not in bank(q):
+        return False, f"{sid} is '{q.get(sid, {}).get('state', 'unknown')}'"
+    _INFLIGHT.update(id=sid, since=dt.datetime.now(IST).isoformat())
+
+    def run():
+        try:
+            post(force=True, only=sid)
+        finally:
+            _INFLIGHT.update(id=None, since=None)
+
+    threading.Thread(target=run, daemon=True).start()
+    return True, sid
+
+
+def post(force=False, dry=False, only=None):
+    """The scheduled job. `only` is the board's Post now: one named reel, now."""
     now = dt.datetime.now(IST)
     q = sync()
+    ready = bank(q)
+
+    if only:
+        if only not in ready:
+            state = q.get(only, {}).get("state", "not in the queue")
+            _log(action="post", result="refused", id=only,
+                 reason=f"state is '{state}'; only ready/approved reels post")
+            print(f"  refused: {only} is '{state}'")
+            return
+        force, ready = True, [only]       # Post now means this one, now
 
     if not force and not _in_window(now):
         _log(action="post", result="missed",
@@ -229,7 +328,6 @@ def post(force=False, dry=False):
         print(f"  skipped: last post was {gap:.0f}h ago")
         return
 
-    ready = bank(q)
     if not ready:
         parked = [s for s, r in q.items() if r.get("state") == "parked"]
         _log(action="post", result="empty",
@@ -241,14 +339,19 @@ def post(force=False, dry=False):
     if dry:
         print(f"  would post {sid}")
         return
+    # by_hand on the ledger row: a forced post breaks the every-other-day
+    # rhythm, and six months from now the gap in the cadence needs an answer.
+    mark = {"by_hand": True} if force else {}
+    print(f"  posting {sid}{' (by hand)' if force else ''}")
     r = subprocess.run([sys.executable, "publish.py", sid],
                        cwd=str(C.ROOT), capture_output=True, text=True)
     sys.stdout.write(r.stdout[-1200:])
     if r.returncode != 0:
-        _log(action="post", result="failed", id=sid, reason=r.stderr[-300:])
+        _log(action="post", result="failed", id=sid,
+             reason=(r.stderr or r.stdout)[-300:], **mark)
         print(f"  FAILED {sid}")
         return
-    _log(action="post", result="posted", id=sid)
+    _log(action="post", result="posted", id=sid, **mark)
     sync()
 
 
@@ -278,6 +381,10 @@ def board_html():
                 if pub.get(s, {}).get("permalink") and not pub[s].get("pinned")]
     gap = _hours_since_last_post()
     due = max(0, MIN_HOURS_BETWEEN - gap)
+    busy_id = _INFLIGHT["id"]
+    slots = next_slots(q)
+    nx_when = _when(slots[0][1]).replace(" IST", "") if slots else "—"
+    nx_what = slots[0][0] if slots else "bank is empty"
 
     def rows_parked():
         if not parked:
@@ -302,15 +409,28 @@ def board_html():
               </div></div>""")
         return "\n".join(out)
 
-    def rows_ready():
+    def rows_next():
         if not ready:
-            return "<p class=muted>Bank is empty.</p>"
+            return ("<p class=muted>Bank is empty — nothing is scheduled. "
+                    "Approve something from the parking lot, or write more.</p>")
+        when = dict(next_slots(q, n=len(ready)))
         out = []
-        for s in ready:
-            link = (f" <a href='/video?id={s}' target=_blank>watch</a>"
-                    if video_path(s) else "")
-            out.append(f"<li>{s} <span class=muted>{q[s].get('title','')}</span>{link}</li>")
-        return "<ul>" + "".join(out) + "</ul>"
+        for i, s in enumerate(ready, 1):
+            # A reel with no projected slot is one the 16-day projection did
+            # not reach. Saying "after the ones above" beats inventing a date.
+            slot = _when(when[s]) if s in when else "after the ones above"
+            watch = (f"<a href='/video?id={s}' target=_blank>watch</a>"
+                     if video_path(s) else "<span class=muted>no file</span>")
+            stop = " disabled" if busy_id else ""
+            out.append(f"""<div class=card>
+              <div class=grow><b>#{i}&nbsp;&nbsp;{s}</b>
+                <span class=muted>{q[s].get('theme','')}</span>
+                <div>{q[s].get('title','')}</div>
+                <div class=slot>{slot}</div></div>
+              <div class=btns>{watch}
+                <button class=now{stop} onclick="postnow('{s}')">Post now</button>
+              </div></div>""")
+        return "\n".join(out)
 
     def rows_pin():
         # Built here rather than inline: an f-string expression cannot contain
@@ -353,8 +473,16 @@ def board_html():
                    "failed": "bad", "denied": "bad"}.get(res, "")
             out.append(f"<div class=run><span class='tag {cls}'>{res}</span>"
                        f"<span class=muted>{when}</span> {r.get('id','')} "
-                       f"<span class=muted>{r.get('reason','')}</span></div>")
+                       f"<span class=muted>{r.get('reason') or ''}</span>"
+                       f"{' <span class=muted>· by hand</span>' if r.get('by_hand') else ''}"
+                       f"</div>")
         return "\n".join(out)
+
+    live = ""
+    if busy_id:
+        live = (f"<div class='alert live'>Posting <b>{busy_id}</b> to Instagram "
+                f"now — uploading and polling, usually under a minute. "
+                f"This page refreshes itself.</div>")
 
     warn = ""
     if len(ready) < BANK_FLOOR:
@@ -389,7 +517,11 @@ def board_html():
  .btns{{display:flex;gap:8px}}
  button{{border:0;border-radius:8px;padding:9px 18px;font-size:14px;cursor:pointer;
    font-weight:600;color:#fff}}
- .ok{{background:var(--ok)}} .no{{background:var(--bad)}}
+ .ok{{background:var(--ok)}} .no{{background:var(--bad)}} .now{{background:#1f6feb}}
+ button[disabled]{{opacity:.35;cursor:not-allowed}}
+ .slot{{color:#58a6ff;font-size:13px;margin-top:4px}}
+ .stat.t b{{font-size:15px;padding-top:5px}}
+ .alert.live{{background:#0d2847;border-color:#1f6feb}}
  table{{width:100%;border-collapse:collapse;font-size:14px}}
  th{{text-align:left;color:var(--muted);font-weight:600;font-size:12px;
    text-transform:uppercase;letter-spacing:.05em;padding:6px 8px}}
@@ -406,20 +538,24 @@ def board_html():
 </style></head><body>
 <h1>Reel Factory</h1>
 <div class=muted>{dt.datetime.now(IST):%a %d %b, %H:%M} IST · posts every other day at 9pm IST</div>
-{warn}
+{live}{warn}
 <div class=strip>
   <div class=stat><b>{len(ready)}</b><span>ready to post</span></div>
   <div class=stat><b>{len(parked)}</b><span>awaiting you</span></div>
   <div class=stat><b>{len(posted)}</b><span>posted</span></div>
-  <div class=stat><b>{due:.0f}h</b><span>until next due</span></div>
+  <div class="stat t"><b>{nx_when}</b><span>next post · {nx_what}</span></div>
   <div class=stat><b>{len(unpinned)}</b><span>need pinning</span></div>
 </div>
 
 <h2>Parking lot — needs your call</h2>
 {rows_parked()}
 
-<h2>Ready to post, oldest first</h2>
-{rows_ready()}
+<h2>Next in queue</h2>
+{rows_next()}
+<p class=muted>Dates come from replaying the scheduler, not from a calendar:
+one chance a night inside {WINDOW[0][0]}:00&ndash;{WINDOW[1][0]}:30 IST, and
+only if {MIN_HOURS_BETWEEN}h have passed since the last post
+(last was {gap:.0f}h ago). <b>Post now</b> ignores both and publishes at once.</p>
 
 <h2>Needs pinning by hand</h2>
 {rows_pin()}
@@ -443,6 +579,16 @@ async function pin(id) {{
   await fetch('/pinned?id=' + encodeURIComponent(id), {{method:'POST'}});
   location.reload();
 }}
+async function postnow(id) {{
+  // Publishing is not reversible from here, and the button sits one row above
+  // three others. One confirm is cheap insurance against a mis-click.
+  if (!confirm('Post ' + id + ' to Instagram right now?\\n\\n'
+             + 'This publishes immediately and skips the schedule.')) return;
+  const r = await fetch('/postnow?id=' + encodeURIComponent(id), {{method:'POST'}});
+  if (!r.ok) alert('Not posted: ' + await r.text());
+  location.reload();
+}}
+{"if (1) setTimeout(() => location.reload(), 4000);" if busy_id else ""}
 </script>
 </body></html>"""
 
@@ -507,14 +653,23 @@ def serve():
             u = urlparse(self.path)
             qs = parse_qs(u.query)
             sid = qs.get("id", [""])[0]
+            code, body = 204, b""
             if u.path == "/decide":
                 d = qs.get("d", [""])[0]
                 if d in ("approved", "denied") and sid:
                     set_state(sid, d)
             elif u.path == "/pinned" and sid:
                 mark_pinned(sid)
-            self.send_response(204)
+            elif u.path == "/postnow" and sid:
+                ok, note = post_now(sid)
+                code, body = (202 if ok else 409), note.encode()
+            self.send_response(code)
+            if body:
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
             self.end_headers()
+            if body:
+                self.wfile.write(body)
 
     # localhost only: the board shows unpublished work and performance data,
     # and binding it to the network would put that on the Wi-Fi.
@@ -595,6 +750,7 @@ if __name__ == "__main__":
     sub.add_parser("board")
     p = sub.add_parser("post"); p.add_argument("--force", action="store_true")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--id", help="post this one now, ignoring window and floor")
     sub.add_parser("queue")
     sub.add_parser("install")
     sub.add_parser("uninstall")
@@ -611,7 +767,7 @@ if __name__ == "__main__":
     elif a.cmd == "uninstall":
         install(remove=True)
     elif a.cmd == "post":
-        post(force=a.force, dry=a.dry_run)
+        post(force=a.force, dry=a.dry_run, only=a.id)
     elif a.cmd == "queue":
         for sid, r in sorted(sync().items()):
             flag = f"  <- {r['reason']}" if r.get("reason") and r["state"] == "parked" else ""
