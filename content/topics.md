@@ -135,6 +135,41 @@ Bank target is 15 before daily posting starts. Current (2026-09-15):
 **4** approved and unposted — 17-mirch, 20-chini, 22-idli, 23-jalebi (plus 14-billi rendered but shelved).
 13 (2026-09-20), 07 (2026-09-27), 11 (2026-10-02), 10 (2026-10-03), 15 (2026-10-09), 08 (2026-10-31), 16 (2026-11-02), 18 (2026-11-07), 19 (2026-11-13) and 12 (2026-11-24). **~14 more topics needed.**
 
+## Audio truncation — found 2026-12-07, fixed
+
+Gaurav on 27-haftaa: "in between voice is cutting and loosing the story." He
+was right, and the cause was not the mix. Sarvam Bulbul delivers LESS of a long
+request than a short one — no error, a shorter WAV with an honest header. Sent
+as one 270-char request, that reel's third sentence came back at 72% of its solo
+length and the audio stopped after "मंडे चाँद का", dropping the Saturday/Saturn
+match the beat exists for. Three more sentences died the same way, including the
+hinge ("ये हफ़्ते का क्रम है ही नहीं") and the mechanism ("चौबीस में सात का भाग
+दीजिए, बाक़ी बचता है तीन"). Fixed by sending one sentence per request
+(TTS_CHUNK 450 -> 90). It is NOT sentence length: 102, 134 and 151-char
+sentences all come back whole when sent alone.
+
+**How much of the back catalogue was hit — measured, not guessed.** First
+attempt used Whisper to check whether each beat's last words were spoken; it
+flagged 48% of posted beats, then flagged 69% of beats known to be complete, so
+it was measuring Whisper's trouble with Hindi word endings and was thrown away.
+The sound method is duration: re-synthesise a beat one-sentence-per-request and
+compare against the cached take. Sarvam varies ±5% run to run, so single
+measurements were repeated three times each and compared on medians.
+
+Result: across all 20 posted reels, testing each reel's longest beat, only
+**09-visarjan** shows loss beyond noise — its journey beat runs 16.1s the old
+way (three identical runs, ±0.0s — deterministically short) against 17.7s per
+sentence, so about 9% of that beat was never spoken. 13-ganeshotsav (+5.3%),
+24-beta-beti (+2.3%) and the 01-samosa control (+4.6%) all sit inside the
+variance. 01-samosa's 406-char beat lost 2.4% while 27-haftaa's 270-char beat
+lost 13%, so **length does not predict it** — which also means testing the
+longest beat is not the same as testing the most at-risk beat. No evidence of
+widespread damage; not a clean bill of health for untested beats.
+
+Worth noting: 09-visarjan is one of the three reels flagged below for audio
+problems, and it is the one confirmed case here. The drone bed may not have
+been the whole story.
+
 ## Known issue: audio fault on 09, 11, 12
 
 Gaurav reported disrupted audio from ~0:35 to the end on 09, and audio issues on
