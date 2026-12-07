@@ -44,9 +44,15 @@ def speak(text: str, dest, speaker: str = None, pace: float = None) -> "pathlib.
     calls speak() for it when brand/tagline.wav is absent — so the one-voice-
     forever rule is untouched by this.
     """
+    # The stamp carries the chunk size too. TTS_CHUNK decides how the text is
+    # cut up before it reaches Sarvam, and Sarvam delivers less of a long
+    # request than a short one — so the same sentence at a different chunk size
+    # is a different take, and a cache keyed on text alone would hand back the
+    # old damaged audio after the setting was fixed.
     stamp = dest.with_suffix(".txt")
+    key = f"chunk={C.TTS_CHUNK}\n{text}"
     if dest.exists():
-        if stamp.exists() and stamp.read_text(encoding="utf-8") == text:
+        if stamp.exists() and stamp.read_text(encoding="utf-8") == key:
             return dest
         print(f"  re-synthesising {dest.name}: "
               + ("text changed" if stamp.exists() else "no cached text to compare"))
@@ -59,5 +65,5 @@ def speak(text: str, dest, speaker: str = None, pace: float = None) -> "pathlib.
     with wave.open(str(dest), "wb") as out:
         out.setparams(params)
         for f in frames: out.writeframes(f)
-    stamp.write_text(text, encoding="utf-8")
+    stamp.write_text(key, encoding="utf-8")
     return dest

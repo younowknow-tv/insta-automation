@@ -18,7 +18,15 @@ SARVAM_MODEL = os.getenv("SARVAM_MODEL", "bulbul:v3")
 SPEAKER      = os.getenv("SARVAM_SPEAKER", "anushka")   # audition, then never change
 LANG         = "hi-IN"
 PACE         = float(os.getenv("SARVAM_PACE", "1.0"))   # v3 accepts 0.5–2.0
-TTS_CHUNK    = 450          # chars per request; Sarvam caps input length
+# One sentence per request. Sarvam does not reject a long input or truncate it
+# cleanly — it quietly DELIVERS LESS of it, and the loss grows with length. In
+# a 270-char request measured sentence by sentence, the first sentence came out
+# at 101% of its solo duration, the second 88%, the third 72%. The third was
+# "...संडे सूरज का, मंडे चाँद का, सैटरडे शनि का।" and the audio simply stopped
+# after मंडे चाँद का, taking the Saturday/Saturn match — the point of the beat —
+# with it. Nothing errors; you get a shorter WAV with an honest header.
+# At 90 the chunker splits on । and never pairs two full sentences.
+TTS_CHUNK    = 90
 
 # --- video ---
 W, H, FPS    = 1080, 1920, 30

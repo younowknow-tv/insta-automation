@@ -85,7 +85,11 @@ def audition(voices=None):
 # long and only found out after four TTS calls and four renders — QC catches the
 # duration, but it catches it at the very end, which is the most expensive place
 # to learn you wrote 380 words for a 90-second slot.
-SEC_PER_WORD, FIXED_TAIL = 0.326, 9.7
+# Re-measured on COMPLETE audio. The first fit said 0.326 s/word and was taken
+# from renders that were quietly missing ~13% of their narration, because
+# Sarvam delivers less of a long request than a short one. A model fitted to
+# damaged output asks for scripts that only fit while the damage lasts.
+SEC_PER_WORD, FIXED_TAIL = 0.416, 1.6
 QC_MAX = 95
 
 
@@ -132,6 +136,15 @@ def build_one(sid: str):
             for x in w: all_words.append({**x, "start": x["start"] + t0, "end": x["end"] + t0})
         b["_wav"], b["_dur"], t0 = wav, dur, t0 + dur
         print(f"  beat {b['n']:<8} {dur:5.1f}s")
+
+    # The word estimate above is a guess — speaking rate swings with content, a
+    # comma list runs at 9 chars/s and flowing prose at 13. Once the voice
+    # exists the duration is a fact, and it is still before the expensive part.
+    if t0 > QC_MAX:
+        over = t0 - QC_MAX
+        sys.exit(f"  voice is {t0:.1f}s, QC ceiling is {QC_MAX}s. Cut about "
+                 f"{int(over / SEC_PER_WORD) + 5} words from {sid} and re-run. "
+                 f"The audio is cached, so only what you change is re-synthesised.")
 
     # 2. one voice track
     voice = vdir / "voice.wav"
