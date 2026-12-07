@@ -80,9 +80,31 @@ def audition(voices=None):
     return out
 
 
+# Measured across rendered reels: narration runs ~0.33s a word, on top of ~10s
+# of fixed tail (tagline, flicker, end card). Four scripts in a row were written
+# long and only found out after four TTS calls and four renders — QC catches the
+# duration, but it catches it at the very end, which is the most expensive place
+# to learn you wrote 380 words for a 90-second slot.
+SEC_PER_WORD, FIXED_TAIL = 0.326, 9.7
+QC_MAX = 95
+
+
+def estimate(spec):
+    """-> (words, projected seconds) from the narration alone."""
+    words = sum(len(b["line"].split()) for b in spec["beats"] if b["n"] != "tag")
+    return words, words * SEC_PER_WORD + FIXED_TAIL
+
+
 def build_one(sid: str):
     spec = json.loads((C.SCRIPTS / f"{sid}.json").read_text())
     print(f"\n=== {spec['id']}  ({spec['hook_archetype']}) ===")
+    words, projected = estimate(spec)
+    budget = int((QC_MAX - FIXED_TAIL) / SEC_PER_WORD)
+    print(f"  {words} words -> ~{projected:.0f}s projected "
+          f"(QC ceiling {QC_MAX}s = {budget} words)")
+    if projected > QC_MAX:
+        sys.exit(f"  too long before we start: cut ~{words - budget} words "
+                 f"from {sid}, then re-run. Nothing was synthesised.")
     vdir = C.ASSETS / "voice" / sid; vdir.mkdir(parents=True, exist_ok=True)
     if globals().get("_FRESH"):
         for w in vdir.glob("*.wav"):

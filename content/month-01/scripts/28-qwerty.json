@@ -1,0 +1,173 @@
+{
+  "id": "28-qwerty",
+  "theme": "things-we-use",
+  "title_hi": "कीबोर्ड पर अक्षर इसी तरह क्यों बिखरे हैं",
+  "title_en": "QWERTY was not designed to slow you down — the better evidence points at Morse code",
+  "hook_archetype": "cold_date",
+  "duration_target": 80,
+  "beats": [
+    {
+      "n": "hook",
+      "t": 0,
+      "line": "सन अठारह सौ अड़सठ। अमेरिका में एक अख़बार वाला लिखने की मशीन का पेटेंट कराता है। उसके बटनों पर अक्षर लगभग सीधे ए, बी, सी, डी के क्रम में थे।",
+      "mode": "ANCIENT",
+      "query": "Sholes typewriter patent 1868",
+      "onscreen": [
+        "1868"
+      ],
+      "note": "Cold date open. The 1868 patent machine really did carry a near-alphabetical arrangement — that is the setup for why today's keyboard looks scrambled.",
+      "kind": "auto",
+      "shots": 2,
+      "queries": [
+        {
+          "q": "Sholes typewriter patent drawing",
+          "kind": "commons",
+          "must": "typewriter"
+        },
+        {
+          "q": "vintage typewriter keys close up",
+          "kind": "video",
+          "must": "typewriter"
+        }
+      ]
+    },
+    {
+      "n": "tension",
+      "t": 9,
+      "line": "आज के कीबोर्ड की ऊपर वाली कतार पढ़िए — क्यू, डब्ल्यू, ई, आर, टी, वाई। कोई तुक नहीं। सबसे ज़्यादा सुनाई देने वाली वजह ये है कि पास-पास के अक्षर तेज़ी से दबाने पर टाइपराइटर की छड़ें उलझ जाती थीं — तो अक्षर जानबूझकर बिखेर दिए गए, ताकि टाइपिस्ट धीमा हो।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": [
+        "Q W E R T Y"
+      ],
+      "note": "State the popular explanation fully and fairly. It is not being mocked; it is being tested.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "computer keyboard keys close up",
+          "kind": "video",
+          "must": "keyboard"
+        },
+        {
+          "q": "typewriter type bars striking mechanism",
+          "kind": "video",
+          "must": "typewriter"
+        },
+        {
+          "q": "hands typing fast on typewriter",
+          "kind": "video",
+          "must": "typing"
+        }
+      ]
+    },
+    {
+      "n": "journey",
+      "t": 28,
+      "line": "क्योतो यूनिवर्सिटी के दो शोधकर्ताओं ने मशीन के बनने का पूरा रिकॉर्ड खंगाला। मिला ये कि इसके पहले गंभीर ख़रीदार लेखक नहीं थे — टेलीग्राफ़ ऑपरेटर थे, जो तार पर आती मोर्स की आवाज़ सुनकर अक्षर उतारते थे।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": null,
+      "note": "Yasuoka & Yasuoka, 'On the Prehistory of QWERTY', ZINBUN no. 42, Kyoto University. Their route in is the development record, not the folklore.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "telegraph key morse code operator",
+          "kind": "commons",
+          "must": "telegraph"
+        },
+        {
+          "q": "old telegraph equipment desk",
+          "kind": "video",
+          "must": "telegraph"
+        },
+        {
+          "q": "archive documents old papers hands",
+          "kind": "video",
+          "must": "documents"
+        }
+      ]
+    },
+    {
+      "n": "turn",
+      "t": 46,
+      "line": "और यहीं पेच है। अमेरिकी मोर्स में कुछ अक्षरों की आवाज़ इतनी मिलती थी कि अगला अक्षर आने तक पता ही नहीं चलता था कि क्या लिखें। ऑपरेटर का हाथ उन्हीं बटनों पर मँडराता रहता। शोधकर्ताओं का कहना है — कतार में उसी ज़रूरत के निशान हैं, जाम रोकने के नहीं। और बनते-बनते ये कतार बार-बार बदली।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": [
+        "· · ·  मोर्स"
+      ],
+      "note": "Their argument, stated as their argument. Do not invent a specific key adjacency — see `avoid`.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "morse code paper tape signal",
+          "kind": "commons",
+          "must": "morse"
+        },
+        {
+          "q": "hand on telegraph key tapping",
+          "kind": "video",
+          "must": "telegraph"
+        },
+        {
+          "q": "engineer sketching design iterations paper",
+          "kind": "video",
+          "must": "sketch"
+        }
+      ]
+    },
+    {
+      "n": "payoff",
+      "t": 66,
+      "line": "फिर टाइपिंग स्कूल खुले, लाखों उँगलियाँ उसी कतार पर सीख गईं, और बदलना नामुमकिन हो गया। ईमानदारी से — जाम वाली बात पूरी ख़ारिज नहीं हुई; कुछ इतिहासकार मानते हैं दोनों में कुछ सच है। पर ये कतार किसी की सोची हुई नहीं — जमा होती चली गई। और हिंदी भी आप उसी पर टाइप करते हैं।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": null,
+      "note": "End on the honest hedge, then the Indian turn: Hindi gets typed through a layout shaped by American Morse.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "typing class students typewriters",
+          "kind": "commons",
+          "must": "typing"
+        },
+        {
+          "q": "smartphone keyboard typing thumbs",
+          "kind": "video",
+          "must": "keyboard"
+        },
+        {
+          "q": "laptop keyboard hands working",
+          "kind": "video",
+          "must": "keyboard"
+        }
+      ]
+    },
+    {
+      "n": "tag",
+      "t": 88,
+      "line": "हर चीज़ की एक कहानी है।",
+      "mode": "FIXED",
+      "query": null,
+      "onscreen": null,
+      "note": "Fixed end card."
+    }
+  ],
+  "caption": "कीबोर्ड की कतार टाइपिस्ट को धीमा करने के लिए नहीं बनी — ये वो कहानी है जो सबसे ज़्यादा सुनाई जाती है। क्योतो यूनिवर्सिटी के शोध के मुताबिक़ इस मशीन के पहले गंभीर इस्तेमाल करने वाले टेलीग्राफ़ ऑपरेटर थे, और कतार बनने के दौरान बार-बार बदली। किसी ने इसे एक बार में डिज़ाइन नहीं किया।",
+  "hashtags": [
+    "#जानकारी",
+    "#टेक्नोलॉजी",
+    "#कीबोर्ड",
+    "#हरचीज़कीएककहानीहै"
+  ],
+  "pinned_comment": "स्रोत: Koichi Yasuoka व Motoko Yasuoka, 'On the Prehistory of QWERTY', ZINBUN अंक 42, क्योतो यूनिवर्सिटी — इसी शोध में टेलीग्राफ़/मोर्स वाली दलील है और ये भी कि बनने के दौरान कतार बार-बार बदली · इसका अंग्रेज़ी में सरल सार Smithsonian Magazine के लेख 'Fact of Fiction? The Legend of the QWERTY Keyboard' में है · शोल्स की मशीन का 1868 का पेटेंट और उसका लगभग वर्णमाला वाला शुरुआती बटन-क्रम रिकॉर्ड में दर्ज है · ईमानदार नोट: जाम वाली व्याख्या पूरी तरह ख़ारिज नहीं हुई — Wisconsin Historical Society के सार में कहा गया है कि शायद दोनों बातों में कुछ सच है, इसलिए रील भी यही कहती है।",
+  "avoid": "Do NOT say the jamming story is simply false or a 'myth busted' — it is contested, not dead, and the reel must carry that hedge out loud. Reel 15 was suppressed for telling people the reasons they believed were invented; this one must stay in 'here is where it actually came from' and never in 'you were fooled'. Do NOT claim a specific key adjacency as Morse evidence (for example that Z sits next to S and E on today's layout) — the published argument is about ambiguity in American Morse shaping the arrangement during development, and inventing a concrete adjacency would be a fact the source does not support. Do NOT give the Yasuoka paper a publication year on screen or in narration: the journal issue is ZINBUN no. 42, and secondary sources cite 2009, 2010 and 2011 for it. Do NOT name a figure for how many devices use QWERTY. Do NOT claim Sholes invented the typewriter — he patented one of several machines. NO POLITICS.",
+  "hook_text": [
+    "कीबोर्ड के अक्षर",
+    "बिखरे क्यों हैं?"
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "id": "26-bluetooth",
+  "theme": "brand-names",
+  "title_hi": "ब्लूटूथ — एक मरे हुए दाँत का नाम",
+  "title_en": "Bluetooth is named after a 10th-century Danish king, and the logo is his initials",
+  "hook_archetype": "delayed_reveal",
+  "duration_target": 80,
+  "beats": [
+    {
+      "n": "hook",
+      "t": 0,
+      "line": "आपके फ़ोन का ब्लूटूथ — उसका नाम एक आदमी के नाम पर रखा गया है। और वो आदमी हज़ार साल पहले मर चुका था।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": null,
+      "note": "Open on the viewer's own device. The king stays off screen until the journey beat.",
+      "kind": "auto",
+      "shots": 2,
+      "queries": [
+        {
+          "q": "wireless earbuds on table close up",
+          "kind": "video",
+          "must": "earbuds"
+        },
+        {
+          "q": "smartphone screen in hand close up",
+          "kind": "video",
+          "must": "smartphone"
+        }
+      ]
+    },
+    {
+      "n": "tension",
+      "t": 8,
+      "line": "सन उन्नीस सौ छियानवे। इंटेल, एरिक्सन और नोकिया एक मेज़ पर बैठीं — एक ऐसी रेडियो टेक्नोलॉजी बनाने के लिए, जिससे अलग-अलग कंपनियों के डिवाइस आपस में बात कर सकें। उसी बैठक में इंटेल के जिम कारडैक ने एक नाम सुझाया — बस फ़ाइल पर लिखने के लिए। असली नाम बाद में सोचा जाना था।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": [
+        "1996"
+      ],
+      "note": "The Bluetooth SIG's own account says 1996; some retellings say 1997. The reel says 1996 because that is the primary source, and never leans on the exact year.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "business meeting table discussion office",
+          "kind": "video",
+          "must": "meeting"
+        },
+        {
+          "q": "engineer working on circuit board electronics",
+          "kind": "video",
+          "must": "circuit"
+        },
+        {
+          "q": "old mobile phone nineties",
+          "kind": "video",
+          "must": "phone"
+        }
+      ]
+    },
+    {
+      "n": "journey",
+      "t": 24,
+      "line": "वो नाम था — ब्लूटूथ। हैराल्ड ब्लूटूथ गोर्मसन, दसवीं सदी का डेनिश राजा। जेलिंग में उसका खड़ा किया पत्थर आज भी मौजूद है, और उस पर रूनिक लिपि में लिखा है कि उसने डेनमार्क और नॉर्वे को एक किया। कारडैक की दलील यही थी — जैसे उस राजा ने बँटे इलाक़े जोड़े, वैसे ही ये टेक्नोलॉजी डिवाइस जोड़ेगी।",
+      "mode": "ANCIENT",
+      "query": "Jelling runestone Harald Bluetooth Denmark",
+      "onscreen": [
+        "958 ई."
+      ],
+      "note": "The claim that Harald united Denmark and Norway comes from the Jelling stone's own inscription, which is why the stone is both the image and the source here.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "Jelling stone runestone",
+          "kind": "commons",
+          "must": "runestone"
+        },
+        {
+          "q": "ancient runestone norse engraving landscape",
+          "kind": "photo",
+          "must": "runestone"
+        },
+        {
+          "q": "scandinavian countryside misty morning",
+          "kind": "video",
+          "must": "countryside"
+        }
+      ]
+    },
+    {
+      "n": "turn",
+      "t": 44,
+      "line": "अब असली नाम चुनने की बारी आई। दो दावेदार थे — रेडियोवायर और पैन। पैन आगे चल रहा था, फिर किसी ने इंटरनेट पर पैन खोजा — हज़ारों नतीजे पहले से मौजूद निकले। बचा रेडियोवायर, पर लॉन्च से पहले उसकी ट्रेडमार्क जाँच पूरी ही नहीं हो पाई। तो जगह भरने वाला नाम ही इकलौता बचा।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": [
+        "RadioWire · PAN"
+      ],
+      "note": "The actual reason the placeholder survived: both serious candidates failed a check. This is the beat the reel exists for.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "legal documents contract paperwork desk",
+          "kind": "video",
+          "must": "documents"
+        },
+        {
+          "q": "laptop screen typing search",
+          "kind": "video",
+          "must": "laptop"
+        },
+        {
+          "q": "crossing out words on paper pen",
+          "kind": "video",
+          "must": "paper"
+        }
+      ]
+    },
+    {
+      "n": "payoff",
+      "t": 66,
+      "line": "और स्क्रीन पर जो निशान रोज़ दिखता है — वो कोई सजावट नहीं है। वो दो रूनिक अक्षर हैं, एक पर एक चढ़े हुए — हगल और ब्यार्कन। यानी एच और बी। हैराल्ड ब्लूटूथ के शुरुआती अक्षर, आपकी जेब में।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": [
+        "H + B"
+      ],
+      "note": "Do NOT try to render the runes on screen — the caption font has no Younger Futhark glyphs and they would come out as tofu. 'H + B' carries it, and the viewer looks at their own phone.",
+      "kind": "auto",
+      "shots": 2,
+      "queries": [
+        {
+          "q": "runestone carving detail close up",
+          "kind": "photo",
+          "must": "runestone"
+        },
+        {
+          "q": "person looking at smartphone screen night",
+          "kind": "video",
+          "must": "smartphone"
+        }
+      ]
+    },
+    {
+      "n": "tag",
+      "t": 88,
+      "line": "हर चीज़ की एक कहानी है।",
+      "mode": "FIXED",
+      "query": null,
+      "onscreen": null,
+      "note": "Fixed end card."
+    }
+  ],
+  "caption": "ब्लूटूथ कोई शॉर्ट फ़ॉर्म नहीं है। ये दसवीं सदी के डेनिश राजा हैराल्ड 'ब्लूटूथ' गोर्मसन का नाम है — और स्क्रीन पर दिखने वाला निशान उसी के नाम के दो रूनिक अक्षर हैं। नाम सिर्फ़ फ़ाइल भरने के लिए रखा गया था; असली नाम कभी तय ही नहीं हो पाया।",
+  "hashtags": [
+    "#जानकारी",
+    "#टेक्नोलॉजी",
+    "#ब्लूटूथ",
+    "#हरचीज़कीएककहानीहै"
+  ],
+  "pinned_comment": "स्रोत: नाम, 1996 की इंटेल–एरिक्सन–नोकिया बैठक, जिम कारडैक का सुझाव, RadioWire और PAN का क़िस्सा, और लोगो का बाइंड-रून (Younger Futhark में Hagall ᚼ + Bjarkan ᛒ = हैराल्ड के शुरुआती अक्षर) — Bluetooth SIG का अपना पन्ना, 'Origin of the name' (bluetooth.com/about-us/bluetooth-origin) · हैराल्ड ने डेनमार्क और नॉर्वे को एक किया और डेनों को ईसाई बनाया — ये दावा जेलिंग के बड़े रूनिक पत्थर के अपने शिलालेख से आता है · 'ब्लूटूथ' उपनाम की वजह — एक मरा हुआ, गहरे नीले-भूरे रंग का दाँत — Bluetooth SIG यही बताता है, पर इतिहासकार इस पर एकमत नहीं हैं। साल को लेकर भी फ़र्क़ है: SIG 1996 कहता है, कई दूसरी जगह 1997।",
+  "avoid": "Do NOT call Bluetooth an acronym or say it stands for anything — the SIG says explicitly it does not. Do NOT state the nickname's origin as settled fact: the dead blue-grey tooth is what the SIG says, but historians disagree, so the reel says कहते हैं / 'so it is said'. Do NOT lean on the exact year as if it were certain — the SIG says 1996, other retellings say 1997. Do NOT render the runes ᚼ or ᛒ as on-screen text: the Devanagari caption font has no Younger Futhark glyphs and they come out as empty boxes. Do NOT show or recreate the Bluetooth trademark logo itself. Do NOT claim Harald 'invented' or 'founded' Denmark — the Jelling inscription's claim is that he won it and united it with Norway, and that is a claim on a monument he raised himself. NO POLITICS, and nothing about modern Denmark, Norway or any government.",
+  "hook_text": [
+    "ब्लूटूथ का नाम",
+    "कहाँ से आया?"
+  ]
+}

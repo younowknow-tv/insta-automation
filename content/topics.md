@@ -27,6 +27,18 @@ Status: `idea` → `researched` → `scripted` → `rendered` → `approved` →
 | 23 | जलेबी | kitchen-history | **approved** 2026-11-02 | jalebi < Persian zalābiya (dictionaries, Hobson-Jobson via Achaya); 10th-c. Arabic cookbooks carry the recipe; India's oldest mention c.1450 in the Jain text Priyamkarnrpakatha, and 15th-c. names कुंडलिका/जलवल्लिका. The 1600 Gunyagunabodhini recipe is called 'similar', not identical — popular sources overstate it. |
 | 24 | बेटा या बेटी — शरीर में लिंग कैसे तय होता है | body-and-science | **posted** 2026-11-27 | Gaurav's topic. Egg always carries X; the father's sperm carries X or Y, so the blame put on mothers is biologically wrong. Gonad is bipotential for roughly the first 6-7 weeks (sources differ: some count from fertilisation, some from LMP). SRY on the Y, discovered 1990 (Sinclair et al., Nature 346:240-244), switches it to testis; without it, ovary. One honest line that the pathway varies in some people. Ends on PCPNDT 1994 — determining AND disclosing fetal sex are both offences. NO penalty figures quoted: sources conflict (3 vs 5 yrs, ₹50k vs ₹1 lakh). Names no method of determining or influencing sex, by design. |
 
+| 26 | ब्लूटूथ — नाम और लोगो | brand-names | **scripted** 2026-12-07 | Mine, not Gaurav's. Primary source is the Bluetooth SIG's own 'Origin of the name' page: 1996 Intel/Ericsson/Nokia meeting, Jim Kardach proposed it as a placeholder. The real payoff is NOT "named after a king" — it is that the two serious candidates both failed a check (PAN had thousands of existing hits; RadioWire's trademark search couldn't finish before launch), so the placeholder was the only name left. Logo = bind rune ᚼ Hagall + ᛒ Bjarkan = Harald's initials. Jelling stone is both the image and the source for the unification claim. Year conflicts: SIG says 1996, Snopes says 1997 — reel leans on neither. Runes NOT rendered on screen: the Devanagari font has no Younger Futhark glyphs, so "H + B" carries it. |
+| 27 | हफ़्ते के दिन इसी क्रम में क्यों | numbers-and-sky | **scripted** 2026-12-07 | Mine. Chaldean order (शनि गुरु मंगल रवि शुक्र बुध सोम = slowest to fastest apparent motion) is NOT the week's order; the planetary-hour rule generates the week because 24 mod 7 = 3. Works identically for the Hindi and the English names. Cassius Dio, Roman History 37.18–19 states the hour rule; Yavanajataka ch. 77 carries the Indian vara/hora link. **Deliberately takes no position on transmission direction** — who taught whom is contested and nationalism-adjacent, and that is exactly the terrain that got reel 15 suppressed. |
+| 28 | QWERTY कीबोर्ड का क्रम | things-we-use | **scripted** 2026-12-07 | Mine. **Opens a new theme.** Yasuoka & Yasuoka, 'On the Prehistory of QWERTY', ZINBUN no. 42 (Kyoto): the machine's first serious users were telegraph operators taking down Morse, the layout changed repeatedly during development, and it "accidentally grew into QWERTY". The slow-the-typist story is contested, NOT dead — Wisconsin Historical Society says both may be partly true, and the reel says so out loud rather than taking the debunker's posture. No specific key adjacency is claimed as Morse evidence: the published argument is about ambiguity in American Morse, and inventing an adjacency would outrun the source. Paper's year is cited as 2009/2010/2011 by different secondary sources, so only the issue number is given. |
+| 29 | वीर्य और कमज़ोरी — सबूत क्या कहते हैं | body-and-science | **scripted** 2026-12-07 | **Gaurav's topic**, 2026-12-07: "not doing masturbation for long will it effect health — myth or real". PARKED by declaration; never auto-posts. Answers both directions of the fear. Rider et al., European Urology 2016 (PMID 27033442): 31,925 men, HR 0.81 for ≥21 vs 4–7 ejaculations/month — observational, low-risk disease only, and the causal hedge stays in the narration, not just the pin. The much-quoted testosterone claim rests on one n=28 study. Dhat syndrome is defined by the worry and the distress (ICD-10), not by a demonstrated loss — that inversion is the whole reel. Sumathipala, Siribaddana & Bhugra, BJP 184 (2004) 200–209 argues it is NOT India-specific, so the reel never calls it an Indian syndrome. No prevalence figure: no reliable national estimate found. Fertility/sperm-DNA effects of long abstinence deliberately omitted — literature is mixed. B-roll is clinical only: no bodies, couples or bedrooms. |
+
+## New theme: `things-we-use` (opened 2026-12-07 by 28-qwerty)
+
+Everyday objects whose shape is an accident of history, not a design. Needs five
+to seven more to become an episode. Candidates not yet verified: round aeroplane
+windows (de Havilland Comet, 1954), the three-pin plug, ships' portholes, cat's
+eyes on roads, why AMBULANCE is mirror-written.
+
 ## What performs (2026-11-01)
 
 | Reel | Age | Views | Shares |
@@ -84,7 +96,8 @@ script bandit starts at ~40 videos.
 - `contrarian` — 01, 05, 09
 - `delayed_reveal` — 02, 06, 10
 - `question` — 03, 07, 08, 11
-- `cold_date` — 04, 12
+- `cold_date` — 04, 12, 28
+- `delayed_reveal` — + 26 · `question` — + 27, 29 · `contrarian` — + 25
 
 Spread is healthier now. 12-currency was deliberately written as a cold_date
 open ("1959। भारत सरकार एक नई करेंसी छापती है — जो भारत में नहीं चलेगी।")
@@ -108,6 +121,15 @@ beat, payoff on the Talon ad in Esquire's first issue (Autumn 1933). The
 ## Open — needs topics
 
 Backlog is EMPTY as of 2026-09-13. All six month-two topics are scripted.
+
+**2026-12-07 — bank refill.** Automation went live 2026-12-06; the bank was down
+to 3 (17, 20, 23), all `kitchen-history`, which would have run the schedule dry on
+14 December. Four written in one pass, deliberately weighted AWAY from food since
+Tue/Thu/Sat were already chilli, sugar and jalebi back to back. Topic selection is
+mine now — Gaurav waived topic approval on 2026-12-05, with the standing exceptions
+that nothing political ships and anything sensitive parks for his decision.
+
+Historic note below is kept for the record:
 
 Bank target is 15 before daily posting starts. Current (2026-09-15):
 **4** approved and unposted — 17-mirch, 20-chini, 22-idli, 23-jalebi (plus 14-billi rendered but shelved).

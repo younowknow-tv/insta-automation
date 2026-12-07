@@ -1,0 +1,170 @@
+{
+  "id": "27-haftaa",
+  "theme": "numbers-and-sky",
+  "title_hi": "हफ़्ते के दिन इसी क्रम में क्यों हैं",
+  "title_en": "Why the days of the week run in that strange order — in Hindi and in English alike",
+  "hook_archetype": "question",
+  "duration_target": 80,
+  "beats": [
+    {
+      "n": "hook",
+      "t": 0,
+      "line": "रवि, सोम, मंगल, बुध, गुरु, शुक्र, शनि। ये सात नाम बचपन से याद हैं। पर कभी सोचा कि ये इसी क्रम में क्यों हैं?",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": null,
+      "note": "The hook is the order itself, not the number seven. Everyone knows the list; nobody is asked why it runs that way.",
+      "kind": "auto",
+      "shots": 2,
+      "queries": [
+        {
+          "q": "calendar page week days close up",
+          "kind": "video",
+          "must": "calendar"
+        },
+        {
+          "q": "hand pointing at calendar dates",
+          "kind": "video",
+          "must": "calendar"
+        }
+      ]
+    },
+    {
+      "n": "tension",
+      "t": 8,
+      "line": "ये सातों नाम आसमान से आए हैं — सूरज, चाँद, मंगल, बुध, बृहस्पति, शुक्र, शनि। पुराने ज़माने में खुली आँख से यही सात चीज़ें तारों के बीच घूमती दिखती थीं। और हैरानी ये है कि अंग्रेज़ी में भी यही क्रम है — संडे सूरज का, मंडे चाँद का, सैटरडे शनि का। दो अलग भाषाएँ, एक ही कतार।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": [
+        "Sun · Moon · Saturn"
+      ],
+      "note": "Establish that the coincidence is real and needs explaining. Say nothing about who taught whom — see `avoid`.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "night sky stars time lapse",
+          "kind": "video",
+          "must": "sky"
+        },
+        {
+          "q": "full moon rising dark sky",
+          "kind": "video",
+          "must": "moon"
+        },
+        {
+          "q": "sunrise horizon golden light",
+          "kind": "video",
+          "must": "sunrise"
+        }
+      ]
+    },
+    {
+      "n": "journey",
+      "t": 26,
+      "line": "अब इन सातों को उस तरह कतार में लगाइए जैसे पुराने खगोलशास्त्री लगाते थे — सबसे धीमे से सबसे तेज़ तक। सबसे सुस्त चाल शनि की, फिर बृहस्पति, मंगल, सूरज, शुक्र, बुध, और सबसे तेज़ चाँद। ध्यान दीजिए — ये हफ़्ते का क्रम है ही नहीं।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": [
+        "शनि · गुरु · मंगल · रवि · शुक्र · बुध · सोम"
+      ],
+      "note": "This is the Chaldean order, by apparent speed against the stars. The whole reel turns on the viewer seeing that it is NOT the week.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "planets solar system space",
+          "kind": "video",
+          "must": "planet"
+        },
+        {
+          "q": "antique astronomical chart",
+          "kind": "commons",
+          "must": "astronom"
+        },
+        {
+          "q": "orrery planetarium mechanical model",
+          "kind": "video",
+          "must": "planetarium"
+        }
+      ]
+    },
+    {
+      "n": "turn",
+      "t": 46,
+      "line": "अब नियम। दिन के हर घंटे को इसी कतार में एक ग्रह दे दीजिए — शनि, गुरु, मंगल, रवि, शुक्र, बुध, सोम, और फिर वापस शनि से। और दिन का नाम वो रखता है जिसका पहला घंटा हो। अब गिनिए — दिन में चौबीस घंटे। चौबीस में सात का भाग दीजिए, बाक़ी बचता है तीन।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": [
+        "24 ÷ 7 → बाक़ी 3"
+      ],
+      "note": "The hour-lord rule, then the arithmetic. 24 mod 7 = 3 is the entire mechanism and it must land clearly.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "antique clock face hands turning",
+          "kind": "video",
+          "must": "clock"
+        },
+        {
+          "q": "old pocket watch gears mechanism",
+          "kind": "video",
+          "must": "watch"
+        },
+        {
+          "q": "counting on fingers hand",
+          "kind": "video",
+          "must": "hand"
+        }
+      ]
+    },
+    {
+      "n": "payoff",
+      "t": 66,
+      "line": "यानी हर अगला दिन उसी गोल कतार में तीन क़दम आगे से शुरू होता है। रवि से तीन आगे — सोम। सोम से तीन आगे — मंगल। फिर बुध, गुरु, शुक्र, शनि। पूरा हफ़्ता। जो क्रम बेतरतीब लगता था, वो एक भाग का बचा हुआ हिस्सा है।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": [
+        "रवि → सोम → मंगल"
+      ],
+      "note": "End on the reframe: the order is a remainder. Nothing mystical, nothing claimed about origins.",
+      "kind": "auto",
+      "shots": 2,
+      "queries": [
+        {
+          "q": "calendar week planner desk",
+          "kind": "video",
+          "must": "calendar"
+        },
+        {
+          "q": "starry night sky milky way",
+          "kind": "video",
+          "must": "sky"
+        }
+      ]
+    },
+    {
+      "n": "tag",
+      "t": 88,
+      "line": "हर चीज़ की एक कहानी है।",
+      "mode": "FIXED",
+      "query": null,
+      "onscreen": null,
+      "note": "Fixed end card."
+    }
+  ],
+  "caption": "रवि, सोम, मंगल, बुध, गुरु, शुक्र, शनि — ये क्रम बेतरतीब नहीं है। सातों ग्रहों को उनकी चाल के हिसाब से कतार में लगाइए, हर घंटे को एक ग्रह दीजिए, और दिन का नाम पहले घंटे वाले ग्रह पर रख दीजिए। 24 में 7 का भाग देने पर बाक़ी बचता है 3 — और हर दिन तीन क़दम आगे से शुरू हो जाता है। अंग्रेज़ी के नामों में भी यही कतार है।",
+  "hashtags": [
+    "#जानकारी",
+    "#खगोलशास्त्र",
+    "#कैलेंडर",
+    "#हरचीज़कीएककहानीहै"
+  ],
+  "pinned_comment": "स्रोत: घंटों वाला नियम — हर घंटे का एक ग्रह, और पहले घंटे के ग्रह के नाम पर दिन — रोमन इतिहासकार कैसियस डियो ने अपनी 'Roman History' की किताब 37, अध्याय 18–19 में साफ़ लिखा है; वे इसी के साथ एक दूसरी व्याख्या भी देते हैं · ग्रहों की वो कतार (शनि, गुरु, मंगल, रवि, शुक्र, बुध, सोम) 'Chaldean order' कहलाती है — आसमान में दिखने वाली चाल के हिसाब से, सबसे सुस्त से सबसे तेज़ · भारतीय परंपरा में भी वार और होरा (घंटे के स्वामी) का यही जोड़ मिलता है — स्फुजिध्वज का 'यवनजातक', अध्याय 77 · नोट: ये नियम कहाँ पहले बना और किस दिशा में गया, इस पर विद्वानों में मतभेद है, इसलिए रील उस पर कोई दावा नहीं करती।",
+  "avoid": "Do NOT say who invented the seven-day week, or claim it travelled from India to the West or from Babylon/Greece to India. The transmission question is genuinely contested among scholars and is politically loaded in India; this reel is about an arithmetic rule that explains BOTH name-lists and nothing more. Do NOT name Babylon, Greece, or any civilisation as the source on screen. Do NOT present astrology as predictive or endorse it — the planetary hours are described as a historical naming convention, which is all they are here. Do NOT say the seven 'planets' are planets in the modern sense: the Sun and Moon are in the list because they move against the stars to the naked eye. Do NOT claim the English names come straight from Latin for all seven — Tuesday to Friday went through Norse gods, which the reel does not get into. NO POLITICS and no religious claim of any kind.",
+  "hook_text": [
+    "हफ़्ते के दिन इसी",
+    "क्रम में क्यों हैं?"
+  ]
+}

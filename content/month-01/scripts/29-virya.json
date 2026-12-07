@@ -1,0 +1,175 @@
+{
+  "id": "29-virya",
+  "theme": "body-and-science",
+  "title_hi": "वीर्य और कमज़ोरी — सबूत क्या कहते हैं",
+  "title_en": "Does abstaining (or not abstaining) harm your health? What the evidence actually shows",
+  "hook_archetype": "question",
+  "duration_target": 80,
+  "beats": [
+    {
+      "n": "hook",
+      "t": 0,
+      "line": "ये सवाल रात में चुपचाप सर्च होता है, किसी से पूछा नहीं जाता। लंबे समय तक रुके रहने से नुक़सान होता है? या करने से? सबूत क्या कहते हैं।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": null,
+      "note": "No judgment in either direction, stated in the first eight seconds. The reel is an evidence summary, nothing else.",
+      "kind": "auto",
+      "shots": 2,
+      "queries": [
+        {
+          "q": "phone screen glowing in dark room night",
+          "kind": "video",
+          "must": "night"
+        },
+        {
+          "q": "empty hospital waiting room chairs",
+          "kind": "video",
+          "must": "room"
+        }
+      ]
+    },
+    {
+      "n": "tension",
+      "t": 10,
+      "line": "पहले ये कि डर आता कहाँ से है। धारणा पुरानी है — वीर्य जमा हुई ताक़त है, जितना गया उतनी कमज़ोरी। भारत में ये शिकायत इतनी आती है कि मेडिकल किताबों में इसका नाम दर्ज है — धात सिंड्रोम। परिभाषा नुक़सान से नहीं, उसी चिंता से बनती है।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": [
+        "चिंता ही परिभाषा है"
+      ],
+      "note": "ICD-10 defines dhat by the preoccupation and distress, not by any demonstrated physical loss. That inversion is the hinge of the whole reel.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "old medical textbook pages turning",
+          "kind": "video",
+          "must": "book"
+        },
+        {
+          "q": "doctor writing notes on clipboard",
+          "kind": "video",
+          "must": "doctor"
+        },
+        {
+          "q": "man sitting alone thinking window",
+          "kind": "video",
+          "must": "window"
+        }
+      ]
+    },
+    {
+      "n": "journey",
+      "t": 28,
+      "line": "अब शरीर की तरफ़। शुक्राणु लगातार बनते रहते हैं। कोई टंकी नहीं जो भरकर फटे, कोई नहीं जो ख़ाली होकर सूखे। जो इस्तेमाल न हों, शरीर उन्हें तोड़कर वापस सोख लेता है। नींद में अपने आप स्खलन होना भी सामान्य है।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": null,
+      "note": "Physiology only. Clinical b-roll — laboratory and microscope. No bodies, no couples, no bedrooms.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "laboratory microscope slide analysis",
+          "kind": "video",
+          "must": "microscope"
+        },
+        {
+          "q": "scientist in laboratory pipette samples",
+          "kind": "video",
+          "must": "laboratory"
+        },
+        {
+          "q": "medical illustration anatomy diagram",
+          "kind": "commons",
+          "must": "anatomy"
+        }
+      ]
+    },
+    {
+      "n": "turn",
+      "t": 48,
+      "line": "अब दावे तोलते हैं। टेस्टोस्टेरोन बहुत बढ़ने वाला दावा जिस अध्ययन पर टिका है, उसमें सिर्फ़ अट्ठाईस लोग थे — और किसी बड़े अध्ययन ने उसकी पुष्टि नहीं की। वहीं सबसे बड़े अध्ययन में, इकतीस हज़ार से ज़्यादा पुरुषों पर दशकों तक, ज़्यादा आवृत्ति के साथ प्रोस्टेट कैंसर का ख़तरा क़रीब बीस प्रतिशत कम जुड़ा मिला। पर ये जोड़ है, कारण नहीं।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": [
+        "28 लोग",
+        "31,925 पुरुष"
+      ],
+      "note": "Both numbers on screen so the viewer weighs the evidence themselves. The causal hedge is NOT optional — Rider 2016 is observational and self-reported.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "research papers journal stack desk",
+          "kind": "video",
+          "must": "papers"
+        },
+        {
+          "q": "data charts graphs on screen analysis",
+          "kind": "video",
+          "must": "data"
+        },
+        {
+          "q": "university library shelves books",
+          "kind": "video",
+          "must": "library"
+        }
+      ]
+    },
+    {
+      "n": "payoff",
+      "t": 70,
+      "line": "तो सीधी बात। रुके रहने से बीमारी होती हो — सबूत नहीं। करने से कमज़ोरी आती हो — सबूत नहीं। जो दर्ज है वो है इसी बात की चिंता। जिस नुक़सान का इलाज बेचा जाता है, सबूतों में वो नुक़सान ही नहीं मिलता। और अगर ये सवाल महीनों से पीछा कर रहा है — डॉक्टर से बात कीजिए।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": [
+        "डॉक्टर से बात करें"
+      ],
+      "note": "Land on the anxiety being the treatable thing, and on seeing a real doctor. Never prescribe a frequency, never promise an outcome.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "doctor talking with patient consultation",
+          "kind": "video",
+          "must": "doctor"
+        },
+        {
+          "q": "clinic corridor calm daylight",
+          "kind": "video",
+          "must": "clinic"
+        },
+        {
+          "q": "sunrise through window calm room",
+          "kind": "video",
+          "must": "window"
+        }
+      ]
+    },
+    {
+      "n": "tag",
+      "t": 88,
+      "line": "हर चीज़ की एक कहानी है।",
+      "mode": "FIXED",
+      "query": null,
+      "onscreen": null,
+      "note": "Fixed end card."
+    }
+  ],
+  "caption": "रुके रहने से नुक़सान होता है या नहीं — सबूत क्या कहते हैं। शुक्राणु लगातार बनते हैं और इस्तेमाल न हों तो शरीर उन्हें वापस सोख लेता है। टेस्टोस्टेरोन वाले बड़े दावे जिस अध्ययन पर टिके हैं उसमें सिर्फ़ 28 लोग थे। सबसे बड़े अध्ययन (31,925 पुरुष) में ज़्यादा आवृत्ति के साथ प्रोस्टेट कैंसर का कम ख़तरा जुड़ा मिला — जोड़, कारण नहीं। ये जानकारी है, डॉक्टरी सलाह नहीं।",
+  "hashtags": [
+    "#स्वास्थ्य",
+    "#जानकारी",
+    "#मिथक",
+    "#हरचीज़कीएककहानीहै"
+  ],
+  "pinned_comment": "स्रोत: प्रोस्टेट कैंसर और स्खलन की आवृत्ति — Rider et al., 'Ejaculation Frequency and Risk of Prostate Cancer: Updated Results with an Additional Decade of Follow-up', European Urology, 2016 (PMID 27033442); 31,925 पुरुष, 480,831 person-years; महीने में 21+ बनाम 4–7 पर hazard ratio 0.81 (95% CI 0.72–0.92) — ये अवलोकन है, कारण सिद्ध नहीं, और असर मुख्यतः low-risk बीमारी में दिखा · 'धात सिंड्रोम' की परिभाषा वीर्य-हानि की चिंता और उससे जुड़ी तकलीफ़ से बनती है — ICD-10; और Sumathipala, Siribaddana व Bhugra, British Journal of Psychiatry 184 (2004), 200–209, जो दिखाते हैं कि ऐसी शिकायतें सिर्फ़ भारत तक सीमित नहीं हैं · टेस्टोस्टेरोन वाला बहुचर्चित दावा 28 लोगों के एक छोटे अध्ययन पर टिका है और बड़े अध्ययनों से इसकी पुष्टि नहीं होती · भारत में धात सिंड्रोम कितना आम है, इसका भरोसेमंद राष्ट्रीय आँकड़ा नहीं मिला, इसलिए कोई संख्या नहीं बताई गई। ये जानकारी है, डॉक्टरी सलाह नहीं।",
+  "avoid": "NEVER auto-post. Parked by declaration — see `review`. NO imagery of bodies, couples, beds, bedrooms, skin, or anything suggestive: laboratory, clinic, documents, library and window light only. Every b-roll query must be checkable as clinical. Do NOT use the word पोर्न or any slang; the register stays clinical throughout, and हस्तमैथुन is not said on screen. Do NOT prescribe a frequency, a schedule, or a 'healthy' number — the reel reports evidence and never instructs. Do NOT present Rider 2016 as proof of cause: it is observational and self-reported, and the hedge must stay in the narration, not only the pinned comment. Do NOT state a prevalence figure for dhat syndrome in India — no reliable national estimate was found. Do NOT call dhat an Indian or 'Eastern' syndrome: Sumathipala 2004 argues the opposite, that similar complaints appear worldwide. Do NOT claim long abstinence harms fertility or sperm DNA — the literature is mixed and it is deliberately left out. Do NOT name, imply or attack any religion, tradition, text or guru as the source of the belief. Do NOT name any clinic, brand, medicine or advertisement. Do NOT promise that anxiety treatment works. Keep the 'this is information, not medical advice' line in the caption. NO POLITICS. Reel 15 was suppressed for telling people their beliefs were invented — this reel must never take that posture; it answers a worried question kindly and stops.",
+  "hook_text": [
+    "वीर्य और कमज़ोरी —",
+    "सबूत क्या कहते हैं?"
+  ],
+  "review": "sex-and-society: never auto-posts, Gaurav approves every time. Also carries health claims — check the causal hedge survives in the final cut before approving."
+}
