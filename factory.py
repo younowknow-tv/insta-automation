@@ -34,7 +34,7 @@ made up: posting a reel at 4am IST to an Indian audience wastes it. The miss is
 written to the run ledger so the board can show it rather than it looking like
 nothing happened.
 """
-import argparse, datetime as dt, json, subprocess, sys
+import argparse, datetime as dt, json, re, subprocess, sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -55,6 +55,9 @@ BANK_FLOOR = 3                  # below this the board shouts
 
 # Themes and words that always park. Deliberately broad — see the docstring.
 PARK_THEMES = {"sex-and-society", "body-and-science", "mythology-and-ritual"}
+# A token is a run of ASCII letters/digits or Devanagari — and the Devanagari
+# range must include the matras (U+093E onwards), which is exactly what \w drops.
+SPLIT = re.compile(r"[^0-9a-zऀ-ॿ]+")
 PARK_WORDS = ("sex", "red light", "लिंग", "यौन", "वेश्या", "देह", "शरीर",
               "मृत्यु", "धर्म", "जाति", "शराब", "ड्रग", "नशा")
 
@@ -97,8 +100,21 @@ def why_park(spec):
     blob = " ".join([spec.get("title_hi", ""), spec.get("title_en", ""),
                      spec.get("caption", "")] +
                     [b.get("line", "") for b in spec.get("beats", [])]).lower()
+    # Match at word starts, not anywhere inside a word. A plain substring test
+    # parked the Bluetooth reel because जेलिंग — Jelling, the Danish town with
+    # Harald's runestone — contains लिंग. प्रजाति (species) would have tripped
+    # जाति the same way. Over-parking is cheap once; a parking lot full of
+    # false alarms teaches you to rubber-stamp it, and then a real one rides
+    # through on the same click.
+    # Split on separators rather than tokenising with \w+: Python's \w leaves
+    # out Unicode combining marks, so re.findall(r"\w+") shears the matras off
+    # Devanagari and turns लिंग into ['ल', 'ग']. Every keyword test then fails
+    # silently — the net reports clean because it never saw a whole word.
+    tokens = [t for t in SPLIT.split(blob) if t]
     for w in PARK_WORDS:
-        if w.lower() in blob:
+        w = w.lower()
+        hit = (w in blob) if " " in w else any(t.startswith(w) for t in tokens)
+        if hit:
             return f"mentions '{w}'"
     return None
 
