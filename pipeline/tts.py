@@ -28,8 +28,28 @@ def _chunks(text, n):
     return out
 
 def speak(text: str, dest, speaker: str = None, pace: float = None) -> "pathlib.Path":
-    """Synthesize text to a mono WAV at dest. Cached by file existence."""
-    if dest.exists(): return dest
+    """Synthesize text to a mono WAV at dest. Cached by the TEXT, not the path.
+
+    It used to be `if dest.exists(): return dest`, and dest is only the beat's
+    index — 00.wav, 01.wav. So editing a script's wording and re-rendering
+    silently reused the old audio. Four reels were trimmed to get under the
+    duration gate and came back byte-for-byte the same length as before, which
+    is the harmless way to find this out; the harmful way is correcting a wrong
+    claim in a line, watching a fresh MP4 appear, and shipping the old words.
+    Every `avoid` rule in a script is decoration if a fix cannot reach the voice.
+
+    A cached WAV with no .txt beside it is treated as a miss: it predates this
+    and its text cannot be checked. Says so out loud rather than re-spending
+    quietly. The tagline is never routed here once recorded — make_video only
+    calls speak() for it when brand/tagline.wav is absent — so the one-voice-
+    forever rule is untouched by this.
+    """
+    stamp = dest.with_suffix(".txt")
+    if dest.exists():
+        if stamp.exists() and stamp.read_text(encoding="utf-8") == text:
+            return dest
+        print(f"  re-synthesising {dest.name}: "
+              + ("text changed" if stamp.exists() else "no cached text to compare"))
     parts = [_synth(c, speaker, pace) for c in _chunks(text, C.TTS_CHUNK)]
     frames, params = [], None
     for p in parts:
@@ -39,4 +59,5 @@ def speak(text: str, dest, speaker: str = None, pace: float = None) -> "pathlib.
     with wave.open(str(dest), "wb") as out:
         out.setparams(params)
         for f in frames: out.writeframes(f)
+    stamp.write_text(text, encoding="utf-8")
     return dest
