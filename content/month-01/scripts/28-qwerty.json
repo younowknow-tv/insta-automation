@@ -83,9 +83,9 @@
           "must": "telegraph"
         },
         {
-          "q": "archive documents old papers hands",
+          "q": "researcher reading documents in library",
           "kind": "video",
-          "must": "documents"
+          "must": "library"
         }
       ]
     },

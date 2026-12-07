@@ -43,9 +43,9 @@
       "shots": 3,
       "queries": [
         {
-          "q": "old medical textbook pages turning",
+          "q": "stack of medical textbooks on desk",
           "kind": "video",
-          "must": "book"
+          "must": "books"
         },
         {
           "q": "doctor writing notes on clipboard",
@@ -81,9 +81,9 @@
           "must": "laboratory"
         },
         {
-          "q": "medical illustration anatomy diagram",
-          "kind": "commons",
-          "must": "anatomy"
+          "q": "cell division under microscope",
+          "kind": "video",
+          "must": "microscope"
         }
       ]
     },
@@ -107,9 +107,9 @@
           "must": "papers"
         },
         {
-          "q": "data charts graphs on screen analysis",
+          "q": "scientific journal article printed page",
           "kind": "video",
-          "must": "data"
+          "must": "page"
         },
         {
           "q": "university library shelves books",
@@ -142,7 +142,7 @@
           "must": "clinic"
         },
         {
-          "q": "sunrise through window calm room",
+          "q": "bright window morning empty room",
           "kind": "video",
           "must": "window"
         }

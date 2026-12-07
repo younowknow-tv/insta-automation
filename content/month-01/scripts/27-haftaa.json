@@ -78,9 +78,9 @@
           "must": "planet"
         },
         {
-          "q": "antique astronomical chart",
-          "kind": "commons",
-          "must": "astronom"
+          "q": "planetarium star projection dome",
+          "kind": "video",
+          "must": "planetarium"
         },
         {
           "q": "orrery planetarium mechanical model",
@@ -138,9 +138,9 @@
           "must": "calendar"
         },
         {
-          "q": "starry night sky milky way",
+          "q": "sunrise over city time lapse",
           "kind": "video",
-          "must": "sky"
+          "must": "sunrise"
         }
       ]
     },
