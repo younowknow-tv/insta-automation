@@ -68,13 +68,13 @@
       "mode": "MODERN",
       "query": null,
       "onscreen": null,
-      "note": "Yasuoka & Yasuoka, 'On the Prehistory of QWERTY', ZINBUN no. 42, Kyoto University. Their route in is the development record, not the folklore.",
+      "note": "Yasuoka & Yasuoka, 'On the Prehistory of QWERTY', ZINBUN no. 42, Kyoto University. Their route in is the development record, not the folklore. The Commons slot here was dropped: a `must` word is checked against the TITLE, and Commons titles describe provenance rather than content — 'EASTER. CHILDREN OF RODIER, WHITE HOUSE TELEGRAPH OPERATOR, READY FOR EGG ROLLING' passed must='telegraph' and put an Edwardian family portrait under the line about the two Kyoto researchers.",
       "kind": "auto",
       "shots": 3,
       "queries": [
         {
-          "q": "telegraph key morse code operator",
-          "kind": "commons",
+          "q": "vintage telegraph machine operator hand",
+          "kind": "video",
           "must": "telegraph"
         },
         {

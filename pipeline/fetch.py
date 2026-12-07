@@ -173,6 +173,20 @@ def _commons(q, used, must=None, want=1, min_px=900, avoid=None):
     photographed by the Ashmolean, the National Museum and the Bodleian. Files
     vary from 400px to 4700px, so anything too small to fill a 1080x1920 frame
     is rejected rather than upscaled into mush.
+
+    Use this ONLY for a named artifact, not for a generic subject. `must` is
+    checked against the file's title, and a Commons title records provenance,
+    not content — so a generic query sails straight through it. Asking for
+    "telegraph key morse code operator" with must="telegraph" returned "EASTER.
+    CHILDREN OF RODIER, WHITE HOUSE TELEGRAPH OPERATOR, READY FOR EGG ROLLING",
+    and an Edwardian family portrait played under a line about two researchers
+    in Kyoto. "medical illustration anatomy diagram" with must="anatomy"
+    returned an engraving of a fetus in a womb, into a reel about sperm.
+
+    Pexels titles describe what is in the shot, so for a generic subject the
+    video and photo fetchers are the safer ones. Commons earns its place when
+    the reel names the thing: the Sholes typewriter patent drawing and the
+    Jelling runestone both came back exactly right.
     """
     try:
         r = requests.get(COMMONS_API, headers=COMMONS_UA, timeout=30, params={
