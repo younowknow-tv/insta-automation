@@ -106,9 +106,17 @@ def build_one(sid: str):
     budget = int((QC_MAX - FIXED_TAIL) / SEC_PER_WORD)
     print(f"  {words} words -> ~{projected:.0f}s projected "
           f"(QC ceiling {QC_MAX}s = {budget} words)")
-    if projected > QC_MAX:
-        sys.exit(f"  too long before we start: cut ~{words - budget} words "
+    # Advisory, not a verdict. The estimate assumes an average speaking rate and
+    # the real one swings with content, so scripts near the line were being
+    # refused that render at 81s. The exact check after synthesis is the gate
+    # that matters; this one only exists to stop a grossly long script from
+    # spending TTS first, so it refuses at 15% over and merely warns below that.
+    if projected > QC_MAX * 1.15:
+        sys.exit(f"  far too long before we start: cut ~{words - budget} words "
                  f"from {sid}, then re-run. Nothing was synthesised.")
+    if projected > QC_MAX:
+        print(f"  note: estimate is over the {QC_MAX}s ceiling, but the rate "
+              f"varies — synthesising, then checking the real duration.")
     vdir = C.ASSETS / "voice" / sid; vdir.mkdir(parents=True, exist_ok=True)
     if globals().get("_FRESH"):
         for w in vdir.glob("*.wav"):
