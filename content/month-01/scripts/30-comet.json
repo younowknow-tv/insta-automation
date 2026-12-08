@@ -106,9 +106,9 @@
           "must": "aircraft"
         },
         {
-          "q": "old newspaper printing press headlines",
+          "q": "magnifying glass over printed text",
           "kind": "video",
-          "must": "newspaper"
+          "must": "magnifying"
         },
         {
           "q": "technical drawing blueprint detail",
@@ -134,9 +134,9 @@
           "must": "window"
         },
         {
-          "q": "modern passenger jet taking off",
+          "q": "airplane wing above clouds in flight",
           "kind": "video",
-          "must": "jet"
+          "must": "wing"
         }
       ]
     },
@@ -158,7 +158,7 @@
     "#हरचीज़कीएककहानीहै"
   ],
   "pinned_comment": "स्रोत: 10 जनवरी 1954 (BOAC उड़ान 781) और 8 अप्रैल 1954 (दक्षिण अफ़्रीकी एयरवेज़ उड़ान 201) — दोनों कॉमेट हवा में टूटे · जाँच Royal Aircraft Establishment ने सर अर्नोल्ड हॉल की अगुवाई में की; निष्कर्ष था बार-बार के दबाव-चक्र से मेटल फ़ैटीग · G-ALYP के मलबे में दरार छत पर बने पिछले ADF (नेविगेशन एंटीना) कटाव के पास एक रिवेट के छेद से शुरू हुई मिली — यात्री खिड़की से नहीं; रिपोर्ट में उस कटाव के लिए भी 'window' शब्द इस्तेमाल हुआ, जिससे प्रेस में चौकोर-खिड़की वाली बात फैली · आधिकारिक रिपोर्ट: Ministry of Transport and Civil Aviation, Court of Inquiry (अध्यक्ष: Lord Cohen), 1 फ़रवरी 1955 · नोट: मरने वालों की संख्या जानबूझकर नहीं बताई गई, और जाँच में पानी की टंकी वाले परीक्षण का ज़िक्र मशहूर है पर उसकी पुष्टि इस रील के स्रोतों में नहीं हुई, इसलिए वो तरीक़ा नहीं बताया गया।",
-  "avoid": "Do NOT say square passenger windows caused the crashes — the crack traced to a rivet hole at the roof's ADF aerial cutout, and that correction is the point of the reel. Do NOT then swing the other way and say rounded corners are pointless: stress concentration at sharp corners is real engineering and the payoff must keep it. Do NOT describe the water-tank pressurisation test: it is famous but was not confirmed in this reel's sourcing, so the investigation's METHOD is left unstated. Do NOT state casualty figures — a 90-second reel cannot carry them with the care they deserve, and the story does not need them. Do NOT blame de Havilland, Britain, BOAC or any airline: the reel is about how a finding got garbled, not about fault. Do NOT call it the first ever metal-fatigue failure. NO POLITICS.",
+  "avoid": "Do NOT say square passenger windows caused the crashes — the crack traced to a rivet hole at the roof's ADF aerial cutout, and that correction is the point of the reel. Do NOT then swing the other way and say rounded corners are pointless: stress concentration at sharp corners is real engineering and the payoff must keep it. Do NOT describe the water-tank pressurisation test: it is famous but was not confirmed in this reel's sourcing, so the investigation's METHOD is left unstated. Do NOT state casualty figures — a 90-second reel cannot carry them with the care they deserve, and the story does not need them. Do NOT blame de Havilland, Britain, BOAC or any airline: the reel is about how a finding got garbled, not about fault. Do NOT call it the first ever metal-fatigue failure. NO POLITICS. Do NOT show a real newspaper front page: a stock query for newspapers returned a current New York Times cover with a political headline and a named politician, which breaks the no-politics rule outright. Do NOT show an identifiable airline livery — a logo-legible Ryanair aircraft landed in the payoff, and attaching a living airline to a crash story is both unfair and a risk. Unbranded wings, windows and interiors only.",
   "hook_text": [
     "जहाज़ की खिड़की के",
     "कोने गोल क्यों हैं?"

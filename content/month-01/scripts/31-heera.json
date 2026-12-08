@@ -81,9 +81,9 @@
           "must": "vault"
         },
         {
-          "q": "price chart market screen",
+          "q": "brass weighing scale balance",
           "kind": "video",
-          "must": "chart"
+          "must": "scale"
         }
       ]
     },
@@ -160,7 +160,7 @@
     "#हरचीज़कीएककहानीहै"
   ],
   "pinned_comment": "स्रोत: भारत करीब 1725–26 में ब्राज़ील में हीरे मिलने तक दुनिया का लगभग अकेला स्रोत था; बड़े पैमाने पर दक्षिण अफ़्रीकी खदानें 1870 के बाद — Golconda diamonds / Kollur Mine पर उपलब्ध विवरण (तारीख़ें स्रोतों में थोड़ी अलग-अलग हैं, इसीलिए रील 'करीब' कहती है) · De Beers ने 1938 में अमेरिकी एजेंसी N. W. Ayer & Son को नियुक्त किया · 'A Diamond Is Forever' एजेंसी की कॉपीराइटर Frances Gerety ने 1947 में लिखा; विज्ञापनों में ये पहली बार 1948 में छपा — De Beers का अपना बयान और N. W. Ayer पर उपलब्ध सामग्री · 'दो महीने की तनख़्वाह' वाला सुझाव भी इसी प्रचार से आया · जानबूझकर नहीं बताया गया: सगाई की अंगूठियों में हीरे का प्रतिशत पहले और बाद में कितना था — ये आँकड़े सिर्फ़ द्वितीयक ब्लॉगों में मिले, किसी प्राथमिक स्रोत में नहीं; और डी बीयर्स की आज की बाज़ार हिस्सेदारी, जो अब पहले जैसी नहीं है।",
-  "avoid": "Do NOT quote percentages for diamond engagement-ring adoption before or after the campaign — the 10%/80% figures trace only to secondary blogs. Do NOT say the slogan first appeared in 1947: it was written in 1947 and first ran in 1948, so the reel says only that she wrote it. Do NOT state De Beers' market share, then or now — it is nothing like it was and any figure would date badly. Do NOT say diamonds are worthless or a scam: supply has been managed and demand was manufactured, and that is the claim; large gem-quality stones are genuinely scarce. Do NOT touch conflict or blood diamonds — a serious subject that cannot be done justice in a beat, and not what this reel is about. Do NOT mock anyone for owning or wanting one; the payoff must land on the custom's age, never on the viewer's choices. Do NOT name any current jeweller or brand. NO POLITICS and nothing about any country's government.",
+  "avoid": "Do NOT quote percentages for diamond engagement-ring adoption before or after the campaign — the 10%/80% figures trace only to secondary blogs. Do NOT say the slogan first appeared in 1947: it was written in 1947 and first ran in 1948, so the reel says only that she wrote it. Do NOT state De Beers' market share, then or now — it is nothing like it was and any figure would date badly. Do NOT say diamonds are worthless or a scam: supply has been managed and demand was manufactured, and that is the claim; large gem-quality stones are genuinely scarce. Do NOT touch conflict or blood diamonds — a serious subject that cannot be done justice in a beat, and not what this reel is about. Do NOT mock anyone for owning or wanting one; the payoff must land on the custom's age, never on the viewer's choices. Do NOT name any current jeweller or brand. NO POLITICS and nothing about any country's government. Do NOT use stock queries for charts, market screens or data dashboards: on Pexels they return cryptocurrency trading terminals, which landed in this reel and in 29-virya. Use a physical object for value — scales, vaults, stones.",
   "hook_text": [
     "हीरे की अंगूठी का",
     "रिवाज़ कितना पुराना?"
