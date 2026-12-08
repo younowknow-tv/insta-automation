@@ -1,0 +1,168 @@
+{
+  "id": "32-saath",
+  "theme": "numbers-and-sky",
+  "title_hi": "घंटे में साठ मिनट ही क्यों",
+  "title_en": "Why sixty? The minute was invented for angles, not for time",
+  "hook_archetype": "question",
+  "duration_target": 85,
+  "beats": [
+    {
+      "n": "hook",
+      "t": 0,
+      "line": "घंटे में साठ मिनट। मिनट में साठ सेकंड। दस या सौ क्यों नहीं? जवाब घड़ी से नहीं आता। आसमान से आता है।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": null,
+      "note": "Pairs with 27-haftaa: same theme, same ancient-sky machinery, same refusal to adjudicate origins.",
+      "kind": "auto",
+      "shots": 2,
+      "queries": [
+        {
+          "q": "clock face hands ticking close up",
+          "kind": "video",
+          "must": "clock"
+        },
+        {
+          "q": "wristwatch second hand macro",
+          "kind": "video",
+          "must": "watch"
+        }
+      ]
+    },
+    {
+      "n": "tension",
+      "t": 8,
+      "line": "साठ का चलन मेसोपोटामिया से आया — सुमेर और बाबुल की गिनती साठ पर टिकी थी। वजह शायद ये कि साठ को बहुत सारी संख्याओं से पूरा-पूरा बाँटा जा सकता है। दो, तीन, चार, पाँच, छह, दस, बारह, पंद्रह, बीस, तीस। सौ के साथ ये सुविधा नहीं।",
+      "mode": "ANCIENT",
+      "query": "cuneiform clay tablet Babylonian numbers",
+      "onscreen": [
+        "60 = 2·3·4·5·6·10·12·15·20·30"
+      ],
+      "note": "Divisibility is the standard explanation and is stated as probable, not certain.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "cuneiform clay tablet",
+          "kind": "commons",
+          "must": "cuneiform"
+        },
+        {
+          "q": "ancient clay tablet writing close up",
+          "kind": "video",
+          "must": "clay"
+        },
+        {
+          "q": "counting stones on table hands",
+          "kind": "video",
+          "must": "hands"
+        }
+      ]
+    },
+    {
+      "n": "journey",
+      "t": 26,
+      "line": "फिर खगोलशास्त्र। आसमान का पूरा घेरा तीन सौ साठ अंश में बाँटा गया। और हर अंश को बारीकी से नापने के लिए उसे साठ हिस्सों में तोड़ा गया। दूसरी सदी में टॉलेमी ने अलमजेस्ट में यही तरीक़ा इस्तेमाल किया।",
+      "mode": "ANCIENT",
+      "query": "Ptolemy Almagest astronomical manuscript",
+      "onscreen": [
+        "360°"
+      ],
+      "note": "Ptolemy used sexagesimal for fractional parts. Degrees, not hours — that distinction is the whole reel.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "Almagest Ptolemy manuscript",
+          "kind": "commons",
+          "must": "almagest"
+        },
+        {
+          "q": "antique brass astrolabe instrument",
+          "kind": "video",
+          "must": "astrolabe"
+        },
+        {
+          "q": "night sky stars rotating time lapse",
+          "kind": "video",
+          "must": "stars"
+        }
+      ]
+    },
+    {
+      "n": "turn",
+      "t": 46,
+      "line": "लैटिन में उन साठ हिस्सों का नाम पड़ा पार्तेस मिनूते प्राइमे — पहला छोटा हिस्सा। उसी से बना मिनट। उस हिस्से को दोबारा साठ में बाँटा तो नाम मिला पार्तेस मिनूते सेकुंदे — दूसरा छोटा हिस्सा। उसी से बना सेकंड। ग़ौर कीजिए, ये दोनों नाप वक़्त के लिए बने ही नहीं थे। ये कोण के लिए थे।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": [
+        "minuta prima · minuta secunda"
+      ],
+      "note": "The reveal: minute and second are Latin for 'first small part' and 'second small part', of a degree.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "old latin manuscript text close up",
+          "kind": "video",
+          "must": "manuscript"
+        },
+        {
+          "q": "protractor drawing angles paper",
+          "kind": "video",
+          "must": "angle"
+        },
+        {
+          "q": "antique globe map navigation",
+          "kind": "video",
+          "must": "globe"
+        }
+      ]
+    },
+    {
+      "n": "payoff",
+      "t": 70,
+      "line": "मिनट घड़ी के चेहरे तक बहुत बाद में पहुँचा। करीब सोलहवीं सदी के आख़िर में, जब मशीनी घड़ियाँ इतनी बारीक बन गईं। यानी जिस मिनट से आप ट्रेन पकड़ते हैं, उसका नाम आसमान के कोण नापने से आया है। वक़्त ने वो नाम बाद में उधार लिया।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": null,
+      "note": "Lands on the borrowing. 'Around the end of the 16th century' — never a precise year.",
+      "kind": "auto",
+      "shots": 2,
+      "queries": [
+        {
+          "q": "antique mechanical clock gears mechanism",
+          "kind": "video",
+          "must": "clock"
+        },
+        {
+          "q": "railway station clock platform",
+          "kind": "video",
+          "must": "station"
+        }
+      ]
+    },
+    {
+      "n": "tag",
+      "t": 88,
+      "line": "हर चीज़ की एक कहानी है।",
+      "mode": "FIXED",
+      "query": null,
+      "onscreen": null,
+      "note": "Fixed end card."
+    }
+  ],
+  "caption": "घंटे में साठ मिनट क्यों? क्योंकि गिनती साठ पर टिकी थी — और साठ को दो, तीन, चार, पाँच, छह, दस, बारह, पंद्रह, बीस और तीस से पूरा-पूरा बाँटा जा सकता है। फिर अंश को साठ हिस्सों में बाँटा गया: लैटिन में 'पहला छोटा हिस्सा' यानी minute, और उसका भी साठवाँ यानी second। ये नाप कोण के लिए बने थे, वक़्त के लिए नहीं। घड़ी पर मिनट सोलहवीं सदी के आख़िर के आसपास पहुँचा।",
+  "hashtags": [
+    "#जानकारी",
+    "#खगोलशास्त्र",
+    "#गणित",
+    "#हरचीज़कीएककहानीहै"
+  ],
+  "pinned_comment": "स्रोत: साठ पर आधारित गिनती सुमेर से आई और बाबुल ने खगोल गणनाओं में इस्तेमाल की; साठ के इतने भाजक होना इसकी एक संभावित वजह बताई जाती है — sexagesimal पर उपलब्ध संदर्भ · टॉलेमी की 'अलमजेस्ट' (दूसरी सदी) में भिन्नों के लिए यही साठ-आधारित तरीक़ा इस्तेमाल हुआ · 'minute' लैटिन pars minuta prima (पहला छोटा हिस्सा) और 'second' pars minuta secunda (दूसरा छोटा हिस्सा) से — ये अंश यानी कोण के हिस्से थे, समय के नहीं · घड़ियों पर मिनट सोलहवीं सदी के आख़िर के आसपास दिखने लगा · नोट: ये नियम कहाँ पहले बना और किस रास्ते फैला, इस पर रील कोई दावा नहीं करती।",
+  "avoid": "Do NOT say the Babylonians invented the 60-minute hour — they had base-60 arithmetic; the hour's division into 60 minutes reached clock faces far later. Do NOT give a precise year for minute hands: 'around the end of the 16th century' is as firm as the sourcing gets. Do NOT claim who taught whom or trace a transmission route, exactly as 27-haftaa does not — the two reels share a theme and must share that discipline. Do NOT present astrology as predictive. Do NOT say 60 has 'the most divisors of any number', which is false as stated; say it divides many ways and leave it. Do NOT assert why the Sumerians chose 60 as settled — divisibility is the usual explanation, not a proven one. NO POLITICS, no religious claim.",
+  "hook_text": [
+    "घंटे में साठ मिनट",
+    "ही क्यों होते हैं?"
+  ]
+}

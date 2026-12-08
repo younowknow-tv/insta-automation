@@ -1,0 +1,166 @@
+{
+  "id": "33-bangla",
+  "theme": "everyday-words",
+  "title_hi": "बंगलो — एक सूबे के नाम पर बना घर",
+  "title_en": "Bungalow is Hindi for 'of Bengal' — a village roof that ended up on the world map",
+  "hook_archetype": "delayed_reveal",
+  "duration_target": 85,
+  "beats": [
+    {
+      "n": "hook",
+      "t": 0,
+      "line": "दुनिया भर में एक तरह का घर है जिसे अंग्रेज़ी में बंगलो कहते हैं। अमेरिका में, ऑस्ट्रेलिया में, ब्रिटेन में। और वो नाम दरअसल एक भारतीय सूबे का है।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": null,
+      "note": "Delayed reveal: the word is named in the hook but the Bengal link lands in the next beat.",
+      "kind": "auto",
+      "shots": 2,
+      "queries": [
+        {
+          "q": "suburban single storey house exterior",
+          "kind": "video",
+          "must": "house"
+        },
+        {
+          "q": "quiet residential street houses daytime",
+          "kind": "video",
+          "must": "street"
+        }
+      ]
+    },
+    {
+      "n": "tension",
+      "t": 9,
+      "line": "बंगलो आया है बंगला से। यानी बंगाल वाला। बंगाल के गाँवों में एक ख़ास तरह का घर होता था। एक ही मंज़िल, और ऊपर फूस की ढलवाँ छत। बारिश और गर्मी, दोनों के हिसाब से बना हुआ।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": [
+        "बंगला = बंगाल वाला"
+      ],
+      "note": "The gloss dictionaries give is '(house) in the Bengal style'. The veranda detail is deliberately left out — see `avoid`.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "thatched roof hut rural village",
+          "kind": "video",
+          "must": "thatched"
+        },
+        {
+          "q": "rural bengal village pond trees",
+          "kind": "video",
+          "must": "village"
+        },
+        {
+          "q": "monsoon rain falling on roof",
+          "kind": "video",
+          "must": "rain"
+        }
+      ]
+    },
+    {
+      "n": "journey",
+      "t": 27,
+      "line": "सत्रहवीं सदी में यूरोप से आए लोग इसी तरह के घर बनवाने लगे। सफ़र के पड़ावों पर, छावनियों में, और बाद में शहरों के बाहर। अंग्रेज़ी में ये शब्द करीब सोलह सौ छिहत्तर से दर्ज मिलता है।",
+      "mode": "ANCIENT",
+      "query": "colonial era bungalow india photograph",
+      "onscreen": [
+        "~1676"
+      ],
+      "note": "Merriam-Webster gives 1676 as first known use; Dictionary.com says 1670-80. 'Around' covers both.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "old photograph colonial house india",
+          "kind": "commons",
+          "must": "bungalow"
+        },
+        {
+          "q": "old book pages dictionary close up",
+          "kind": "video",
+          "must": "book"
+        },
+        {
+          "q": "veranda porch wooden pillars shade",
+          "kind": "video",
+          "must": "veranda"
+        }
+      ]
+    },
+    {
+      "n": "turn",
+      "t": 46,
+      "line": "और यहाँ एक पेच है। हॉब्सन-जॉब्सन एक मशहूर पुरानी किताब है, जो भारत से अंग्रेज़ी में गए शब्द दर्ज करती है। वो ख़ुद कहती है कि शायद ऐसे घर पहले बिहार और ऊपरी भारत में बने, और नाम बाद में बंगाल को लौटा। यानी इस शब्द का अपना इतिहास भी पूरी तरह पक्का नहीं है।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": null,
+      "note": "Hobson-Jobson's own hedge, quoted as a hedge. The reel gains by admitting the uncertainty rather than hiding it.",
+      "kind": "auto",
+      "shots": 3,
+      "queries": [
+        {
+          "q": "antique map of india framed",
+          "kind": "video",
+          "must": "map"
+        },
+        {
+          "q": "library old books shelf dust",
+          "kind": "video",
+          "must": "books"
+        },
+        {
+          "q": "handwriting with fountain pen notebook",
+          "kind": "video",
+          "must": "pen"
+        }
+      ]
+    },
+    {
+      "n": "payoff",
+      "t": 68,
+      "line": "फिर ये घर जहाज़ों के साथ बाहर चला गया। आज कैलिफ़ोर्निया के उपनगरों में जो बंगलो खड़े हैं, उन पर फूस की छत नहीं है। पर नाम वही है। बंगाल वाला घर। एक गाँव की छत का नाम, दुनिया के नक़्शे पर।",
+      "mode": "MODERN",
+      "query": null,
+      "onscreen": null,
+      "note": "The shape travelled and changed; only the name survived intact. End there.",
+      "kind": "auto",
+      "shots": 2,
+      "queries": [
+        {
+          "q": "california craftsman bungalow house",
+          "kind": "video",
+          "must": "house"
+        },
+        {
+          "q": "world map globe spinning",
+          "kind": "video",
+          "must": "map"
+        }
+      ]
+    },
+    {
+      "n": "tag",
+      "t": 88,
+      "line": "हर चीज़ की एक कहानी है।",
+      "mode": "FIXED",
+      "query": null,
+      "onscreen": null,
+      "note": "Fixed end card."
+    }
+  ],
+  "caption": "अंग्रेज़ी का 'bungalow' हिंदी के बंगला से आया है — यानी 'बंगाल वाला' घर। बंगाल के गाँवों का एक मंज़िला, फूस की ढलवाँ छत वाला घर। अंग्रेज़ी में ये शब्द करीब 1676 से दर्ज है। दिलचस्प बात: हॉब्सन-जॉब्सन ख़ुद मानती है कि शायद ऐसे घर पहले बिहार और ऊपरी भारत में बने और नाम बाद में बंगाल को लौटा।",
+  "hashtags": [
+    "#जानकारी",
+    "#शब्द",
+    "#बंगाल",
+    "#हरचीज़कीएककहानीहै"
+  ],
+  "pinned_comment": "स्रोत: अंग्रेज़ी bungalow हिंदी/उर्दू बंगला से — शब्दकोश इसका अर्थ '(घर) बंगाल की शैली में' देते हैं (Merriam-Webster) · अंग्रेज़ी में पहला दर्ज इस्तेमाल 1676 बताया जाता है (Merriam-Webster); Dictionary.com 1670–80 देता है, इसीलिए रील 'करीब' कहती है · Yule व Burnell की 'Hobson-Jobson' की प्रविष्टि ख़ुद कहती है कि शब्द संभवतः बंगा/बंगाल से है, और ये भी कि शायद यूरोपीय लोगों ने ऐसे घर पहले बिहार और ऊपरी भारत में बनाए और नाम बाद में बंगाल पहुँचा · जानबूझकर नहीं कहा गया कि मूल बंगला घर के चारों ओर बरामदा होता था — ये दावा सिर्फ़ कमज़ोर स्रोतों में मिला।",
+  "avoid": "Do NOT assert that the original Bengali house had a veranda running around it — that claim traced only to an unreliable site, and the reel says only 'single storey, sloping thatched roof', which the dictionaries and architecture sources support. Do NOT give a single confident date for first English use: 1676 and 1670-80 both appear, so say 'around'. Do NOT present Hobson-Jobson as authoritative — it is a 19th-century glossary, and the reel uses it precisely for the doubt it records about its own entry. Do NOT make this a story about colonialism, empire or who exploited whom: it is a word's journey, and that framing is both out of scope and against the no-politics rule. Do NOT claim the bungalow 'was invented' in Bengal or that Indians invented suburban housing. NO POLITICS.",
+  "hook_text": [
+    "'बंगलो' नाम कहाँ",
+    "से आया?"
+  ]
+}
