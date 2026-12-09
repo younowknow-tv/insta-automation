@@ -45,7 +45,12 @@ concurrency:
 
 permissions:
   contents: write              # step 5: commit published.json back
-  issues: write                # step 6: the pin queue
+  # No issues: write. Pinning is a hard QC requirement and the API cannot do
+  # it, but Gaurav decided on 2026-12-09 to check the account every day and pin
+  # by hand rather than be notified — and this repo is public, so an issue
+  # would be too. The board's "needs pinning" list is the reconciliation view,
+  # and it reads the committed ledger so it sees cloud posts as well as local
+  # ones. The reminder still prints into the run log for anyone reading it.
 
 jobs:
   post:
@@ -116,38 +121,3 @@ jobs:
           done
           echo "::error title=Ledger not pushed::The reel IS live but published.json did not push. Pull it by hand before the next run, or the same reel may post twice."
           exit 1
-
-      # Pinning is a hard QC requirement and the API cannot do it. Locally the
-      # reminder is printed into post.log, which nobody reads. A comment on one
-      # long-lived issue notifies the GitHub mobile app, which is the point.
-      - name: Pin queue
-        if: steps.ledger.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-        run: |
-          python3 - <<'PY' > /tmp/pin-body.md
-          import json, pathlib
-          pub = json.loads(pathlib.Path("assets/published.json").read_text())
-          rows = sorted(((v.get("at",""), k, v) for k, v in pub.items()
-                         if v.get("permalink") and not v.get("pinned")))
-          print("**Pin the source comment on these.** The Graph API cannot pin; "
-                "it has to be a thumb.\n")
-          for at, sid, v in rows:
-              print(f"- [ ] `{sid}` — {v['permalink']}  ({at[:10]})")
-          print("\nThen on the Mac, so the board stops counting them:\n")
-          print("```bash")
-          for _, sid, _ in rows:
-              print(f"python factory.py pinned {sid}")
-          print("```")
-          PY
-          TITLE="Pin queue — source comments awaiting a pin"
-          NUM=$(gh issue list --repo "$REPO" --state open --search "$TITLE in:title" \
-                  --json number,title \
-                  --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")
-          if [ -z "$NUM" ]; then
-            gh issue create --repo "$REPO" --title "$TITLE" \
-              --body-file /tmp/pin-body.md
-          else
-            gh issue comment "$NUM" --repo "$REPO" --body-file /tmp/pin-body.md
-          fi

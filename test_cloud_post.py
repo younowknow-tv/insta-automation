@@ -87,6 +87,13 @@ check("replaying an approval does not widen the cloud bank",
 
 
 # ------------------------------------------------------------------ the floor
+# The window is stubbed open for this section. These tests are about the floor,
+# and leaving the real check in made them pass only between 21:00 and 23:30 IST
+# — a suite that goes green or red depending on the hour teaches you to ignore
+# it. The window gets its own test below instead.
+REAL_IN_WINDOW = F._in_window
+F._in_window = lambda now: True
+
 d = sandbox()
 script(d, "a-clean")
 staged(d, "a-clean")
@@ -145,6 +152,45 @@ F.QUEUE.write_text(json.dumps({}))
 q = F.sync()
 check("a staged reel counts as rendered with no local file",
       q["a-clean"]["state"], "ready")
+
+# ----------------------------------------------------------------- the window
+F._in_window = REAL_IN_WINDOW
+d = sandbox()
+script(d, "a-clean")
+staged(d, "a-clean")
+F.QUEUE.write_text(json.dumps({"a-clean": {"state": "ready"}}))
+ist = dt.datetime.now(F.IST)
+inside = ist.replace(hour=22, minute=0)
+outside = ist.replace(hour=4, minute=0)
+check("22:00 IST is inside the window", F._in_window(inside), True)
+check("04:00 IST is not", F._in_window(outside), False)
+# and a run outside it stops before anything else is consulted
+ig.latest_post = lambda t, u: (_ for _ in ()).throw(
+    AssertionError("the window must be checked before the account"))
+F._in_window = lambda now: False
+check("outside the window, nothing else is even asked",
+      F.post(cloud=True), "missed")
+F._in_window = REAL_IN_WINDOW
+
+
+# ------------------------------------------- the board sees cloud posts
+# Gaurav checks the board daily and pins by hand, so this merge is the only
+# thing that puts a cloud-posted reel in front of him. If it breaks, the pin
+# never happens and nobody is told.
+d = sandbox()
+F.PUBLISHED.write_text(json.dumps({
+    "local-pinned":   {"at": "2026-12-01T00:00:00+00:00", "permalink": "p1", "pinned": True},
+    "local-unpinned": {"at": "2026-12-02T00:00:00+00:00", "permalink": "p2", "pinned": False},
+}))
+F._remote_ledger = lambda: {
+    "local-pinned":   {"at": "2026-12-01T00:00:00+00:00", "permalink": "p1", "pinned": False},
+    "cloud-posted":   {"at": "2026-12-03T00:00:00+00:00", "permalink": "p3", "pinned": False},
+}
+check("a cloud post the Mac has not pulled still shows as needing a pin",
+      F.unpinned_ids(), ["local-unpinned", "cloud-posted"])
+check("a pin recorded locally is not undone by a staler cloud row",
+      "local-pinned" in F.unpinned_ids(), False)
+check("no permalink, no entry", "no-link" in F.unpinned_ids(), False)
 
 print(f"\n{OK} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

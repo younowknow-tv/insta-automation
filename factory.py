@@ -653,15 +653,42 @@ def stage(only=None, requeue=False):
     return man
 
 
+def _remote_ledger():
+    """-> published.json as it stands on origin/main, or {}.
+
+    The cloud commits its posts to the ledger on main; this Mac's copy does not
+    learn about them until someone pulls. Gaurav checks the board every day and
+    pins by hand, so a board blind to cloud posts would miss exactly the reels
+    Phase 2 exists to publish.
+
+    Read-only and out-of-tree: `git show` against a ref touches no file and no
+    index, so this cannot merge, stash or clobber anything in progress. The
+    fetch that keeps the ref current happens in the watchdog loop.
+    """
+    try:
+        r = subprocess.run(["git", "show", "origin/main:assets/published.json"],
+                           cwd=str(C.ROOT), capture_output=True, text=True, timeout=20)
+        return json.loads(r.stdout) if r.returncode == 0 else {}
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return {}
+
+
+def all_published():
+    """Local ledger plus whatever origin/main knows. Local wins on conflict:
+    a pin recorded here is newer than a cloud row that never saw it."""
+    pub = dict(_remote_ledger())
+    pub.update(_load(PUBLISHED, {}))
+    return pub
+
+
 def unpinned_ids():
     """-> [sid] posted but with no pin recorded, oldest first.
 
     Only posts we can actually link to. The six pre-API ones have no permalink
-    and no media id, so listing them forever helps nobody. Shared by the board
-    and by the cloud's pin reminder, so the two cannot disagree.
+    and no media id, so listing them forever helps nobody. Counts cloud posts
+    too, via origin/main — see _remote_ledger.
     """
-    pub = _load(PUBLISHED, {})
-    rows = [(v.get("at", ""), s) for s, v in pub.items()
+    rows = [(v.get("at", ""), s) for s, v in all_published().items()
             if v.get("permalink") and not v.get("pinned")]
     return [s for _, s in sorted(rows)]
 
@@ -1027,6 +1054,15 @@ def serve():
                 token_watch()
             except Exception as e:
                 print(f"  token watch error: {type(e).__name__}: {e}")
+            try:
+                # Fetch only. Never pull: this runs unattended beside a working
+                # tree Gaurav may be mid-edit in, and a merge there is the kind
+                # of help nobody asked for. It just keeps origin/main current
+                # so the pin list can see cloud posts.
+                subprocess.run(["git", "fetch", "--quiet", "origin", "main"],
+                               cwd=str(C.ROOT), capture_output=True, timeout=120)
+            except (OSError, subprocess.SubprocessError) as e:
+                print(f"  git fetch failed: {e}")
             time.sleep(WATCH_EVERY)
 
     threading.Thread(target=watch_loop, daemon=True).start()
