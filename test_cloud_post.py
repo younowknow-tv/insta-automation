@@ -192,5 +192,59 @@ check("a pin recorded locally is not undone by a staler cloud row",
       "local-pinned" in F.unpinned_ids(), False)
 check("no permalink, no entry", "no-link" in F.unpinned_ids(), False)
 
+# ------------------------------------------------- runway, WIP, keep-awake
+d = sandbox()
+F.WIP = d / "wip.json"
+for sid in ("r1", "r2", "r3", "r4", "r5", "r6"):
+    script(d, sid)
+staged(d, "r1", "r2", "r3", "r4", "r5", "r6")
+F.QUEUE.write_text(json.dumps({s: {"state": "ready"} for s in
+                               ("r1", "r2", "r3", "r4", "r5", "r6")}))
+q = F.sync()
+# six reels at a 40-hour floor is ten days, not six. Counting posts instead of
+# days is how a bank that looks fine turns out to be four days deep.
+check("runway counts the real cadence, not one a day", round(F.runway_days(q), 1), 10.0)
+
+check("no wip file -> no sign", F.wip(), None)
+
+# the case that matters: a job killed with -9 leaves its flag behind, and a
+# WORK IN PROGRESS sign that outlives the work teaches him to ignore the next one
+F.WIP.write_text(json.dumps({"what": "a job that died", "pid": 999999,
+                             "started": "2026-12-09T00:00:00+00:00", "until": None}))
+check("a dead pid's sign is not believed", F.wip(), None)
+
+import os
+F.WIP.write_text(json.dumps({"what": "rendering 12 reels", "pid": os.getpid(),
+                             "started": "2026-12-09T00:00:00+00:00", "until": None}))
+check("a live pid's sign is believed", (F.wip() or {}).get("what"), "rendering 12 reels")
+
+# fill() must never reach for make_video.py --all: that globs the scripts
+# folder and rebuilds everything already posted.
+# A reel with no manifest row and no local mp4 is what `scripted` means.
+d = sandbox()
+F.WIP = d / "wip.json"
+script(d, "fresh-one")
+staged(d)                                  # manifest empty
+F.QUEUE.write_text(json.dumps({}))
+check("an unstaged, unrendered script reads as scripted",
+      F.sync()["fresh-one"]["state"], "scripted")
+check("fill picks it up", F.fill(dry=True), ["fresh-one"])
+
+# The real guard: what fill actually EXECUTES. make_video.py --all globs the
+# scripts folder and rebuilds all 32, the 21 posted ones included — hours of
+# ffmpeg, a Sarvam bill for work already done, and finished reels overwritten.
+# Checking the source text for "--all" is not the test: the docstring says it.
+calls = []
+class R:
+    returncode = 0
+subprocess.run = lambda cmd, **k: (calls.append(list(cmd)), R())[1]
+F.stage = lambda *a, **k: {}
+F.fill()
+flags = [c for c in calls for x in c if x == "--all"]
+check("fill ran make_video and pack for the one reel",
+      [[pathlib.Path(c[1]).name, c[2]] for c in calls],
+      [["make_video.py", "fresh-one"], ["pack.py", "fresh-one"]])
+check("and passed --all to nothing", flags, [])
+
 print(f"\n{OK} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

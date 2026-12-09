@@ -5,6 +5,7 @@
     python factory.py post               # the 9pm IST job (cron calls this)
     python factory.py post --id 25-amsterdam   # the board's Post now, by hand
     python factory.py post --cloud       # the Actions path: staged clean reels only
+    python factory.py fill               # render + stage everything scripted
     python factory.py stage              # pre-upload the bank, record QC + URL
     python factory.py pinned 17-mirch    # record that you pinned its comment
     python factory.py queue              # print the queue as text
@@ -39,7 +40,7 @@ made up: posting a reel at 4am IST to an Indian audience wastes it. The miss is
 written to the run ledger so the board can show it rather than it looking like
 nothing happened.
 """
-import argparse, datetime as dt, json, re, subprocess, sys, threading, time
+import argparse, datetime as dt, json, os, re, subprocess, sys, threading, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -58,6 +59,11 @@ BOARD_PORT = 8787
 WINDOW = (21, 0), (23, 30)
 MIN_HOURS_BETWEEN = 40          # "every other day", with slack for a late run
 BANK_FLOOR = 3                  # below this the board shouts
+# Counted in DAYS, not reels: 3 reels sounds like 3 days and is actually 5, and
+# the number that matters is how long this survives with the laptop shut.
+# A week is the trigger Gaurav asked for — below it, the next open lid is when
+# new scripts have to get written.
+RUNWAY_WARN_DAYS = 7
 WATCH = C.ASSETS / "token_watch.json"   # throttle state for the token watchdog
 WATCH_EVERY = 1800              # seconds between token checks while the board is up
 
@@ -594,6 +600,89 @@ def token_watch(force=False):
     return st
 
 
+# ------------------------------------------------- filling the bank
+# The bank is the only thing standing between a shut laptop and a dead
+# channel: the cloud can post, but it cannot write or render. So the depth of
+# the bank IS the number of days this can run unattended, and the board says
+# so rather than making him count rows.
+
+WIP = C.ASSETS / "wip.json"
+
+
+def runway_days(q=None):
+    """-> days of posting the bank covers, at the real cadence.
+
+    MIN_HOURS_BETWEEN, not 24: the floor is 40 hours, so eight banked reels is
+    a fortnight, not eight days. Counting in posts rather than days is how a
+    bank that looks healthy turns out to be four days deep.
+    """
+    return len(bank(q)) * MIN_HOURS_BETWEEN / 24
+
+
+def wip():
+    """-> the work-in-progress row, or None. Checks the process is alive.
+
+    A job killed with -9 cannot clear its own flag, and a WORK IN PROGRESS
+    sign that outlives the work is worse than none: he leaves the Mac on for
+    nothing and learns to ignore the next one. So the sign is only believed
+    while its process is.
+    """
+    row = _load(WIP, None)
+    if not row:
+        return None
+    pid = row.get("pid")
+    if pid:
+        try:
+            os.kill(int(pid), 0)        # signal 0 asks, it does not kill
+        except (OSError, ValueError, TypeError):
+            return None
+    return row
+
+
+def fill(dry=False):
+    """Render, finish, pack and stage everything scripted but not rendered.
+
+    Deliberately NOT `make_video.py --all`: that globs the scripts folder and
+    rebuilds all 32, the 21 already posted included. Hours of ffmpeg and a
+    Sarvam bill for work already done, and it would overwrite finished reels.
+    This renders only what the queue says is unrendered.
+
+    It cannot write new scripts. That is research, sourcing and the editorial
+    calls in content/topics.md — "the LLM writes language, never conclusions" —
+    so an empty scripted list means the bank cannot be refilled unattended,
+    and saying so is the useful output.
+    """
+    q = sync()
+    todo = sorted(s for s, r in q.items() if r.get("state") == "scripted")
+    if not todo:
+        print(f"  nothing to render. Bank is {len(bank(q))} reels "
+              f"({runway_days(q):.0f} days); refilling it needs new scripts.")
+        return []
+    print(f"  {len(todo)} to render: {', '.join(todo)}")
+    if dry:
+        return todo
+    done = []
+    for sid in todo:
+        print(f"\n=== {sid} ===")
+        for step in (["make_video.py", sid], ["pack.py", sid]):
+            r = subprocess.run([sys.executable, *step], cwd=str(C.ROOT))
+            if r.returncode != 0:
+                # Carry on to the next reel. One bad render must not cost the
+                # whole night's work, and the queue records what landed.
+                print(f"  FAILED at {step[0]} — skipping {sid}")
+                _log(action="render", result="failed", id=sid, reason=step[0])
+                break
+        else:
+            _log(action="render", result="rendered", id=sid)
+            done.append(sid)
+    if done:
+        print()
+        stage()
+    print(f"\n  rendered {len(done)}/{len(todo)}; bank is now "
+          f"{len(bank(sync()))} reels ({runway_days():.0f} days)")
+    return done
+
+
 # -------------------------------------------------- staging for the cloud
 # A cloud runner has no output/ — that directory is gitignored and the render
 # never leaves this Mac. What it does have is the release the MP4 is already
@@ -834,9 +923,29 @@ def board_html():
                 f"This page refreshes itself.</div>")
 
     warn = ""
-    if len(ready) < BANK_FLOOR:
-        warn = (f"<div class=alert>Bank is down to <b>{len(ready)}</b>. "
-                f"Below {BANK_FLOOR} the schedule runs dry.</div>")
+    runway = runway_days(q)
+    if len(ready) < BANK_FLOOR or runway < RUNWAY_WARN_DAYS:
+        empty = (dt.datetime.now(IST)
+                 + dt.timedelta(days=runway)).strftime("%a %-d %b")
+        warn = (f"<div class=alert>Bank is <b>{len(ready)}</b> reels — "
+                f"<b>{runway:.0f} days</b>, dry by {empty}. "
+                f"Refilling needs new scripts, which needs this Mac and a "
+                f"session: the cloud can post but cannot write.</div>")
+
+    # The sign that says do not shut the lid. Believed only while its process
+    # is alive — see wip().
+    w = wip()
+    wipbox = ""
+    if w:
+        started = dt.datetime.fromisoformat(w["started"])
+        mins = (dt.datetime.now(dt.timezone.utc) - started).total_seconds() / 60
+        until = ""
+        if w.get("until"):
+            until = (" · gives up by "
+                     + dt.datetime.fromisoformat(w["until"])
+                       .astimezone(IST).strftime("%-I:%M%p").lower())
+        wipbox = (f"<div class='alert live'>WORK IN PROGRESS — leave this Mac on."
+                  f"<br><b>{w['what']}</b> · running {mins:.0f} min{until}</div>")
 
     # Read-only: the watchdog thread does the acting. A page load must never
     # trigger a token refresh.
@@ -915,9 +1024,10 @@ def board_html():
 </style></head><body>
 <h1>Reel Factory</h1>
 <div class=muted>{dt.datetime.now(IST):%a %d %b, %H:%M} IST · posts every other day at 9pm IST</div>
-{live}{warn}{tokbox}
+{wipbox}{live}{warn}{tokbox}
 <div class=strip>
   <div class=stat><b>{len(ready)}</b><span>ready to post</span></div>
+  <div class=stat><b>{runway:.0f}d</b><span>runway</span></div>
   <div class=stat><b>{len(parked)}</b><span>awaiting you</span></div>
   <div class=stat><b>{len(posted)}</b><span>posted</span></div>
   <div class="stat t"><b>{nx_when}</b><span>next post · {nx_what}</span></div>
@@ -1163,6 +1273,9 @@ if __name__ == "__main__":
                    help="the GitHub Actions path: clean staged reels only, no "
                         "output/, floor checked against the account")
     sub.add_parser("queue")
+    fl = sub.add_parser("fill")
+    fl.add_argument("--dry-run", action="store_true",
+                    help="list what would be rendered, render nothing")
     sg = sub.add_parser("stage")
     sg.add_argument("--id", help="stage just this one")
     sg.add_argument("--requeue", action="store_true",
@@ -1191,6 +1304,8 @@ if __name__ == "__main__":
         # the exit code and nothing else.
         if result in ("failed", "blocked"):
             sys.exit(1)
+    elif a.cmd == "fill":
+        fill(dry=a.dry_run)
     elif a.cmd == "stage":
         man = stage(only=a.id, requeue=a.requeue)
         print(f"  {len(man)} reel(s) staged for the cloud")
