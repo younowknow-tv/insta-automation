@@ -97,3 +97,53 @@ def current():
     if left < C.IG_REFRESH_AT:
         store = _refresh(store)
     return store["token"], store["user_id"]
+
+
+# ------------------------------------------------- watchdog surface
+# current() refreshes only when a publish runs. These three let the board agent
+# refresh on a clock instead, so a stall in posting cannot take the token down
+# with it. See factory.py::token_watch.
+
+def status():
+    """-> {ok, days, note} for the stored token, without touching the network.
+
+    Never raises. The watchdog's whole job is to report trouble, so it cannot be
+    the thing that crashes when the token store is missing or malformed.
+    """
+    try:
+        store = _load()
+    except RuntimeError as e:
+        return {"ok": False, "days": None, "note": str(e).splitlines()[0]}
+    except (ValueError, OSError) as e:
+        return {"ok": False, "days": None, "note": f"token store unreadable: {e}"}
+    try:
+        return {"ok": True, "days": days_left(store),
+                "expires": store.get("expires"),
+                "user_id": store.get("user_id")}
+    except (KeyError, ValueError) as e:
+        return {"ok": False, "days": None, "note": f"token store malformed: {e}"}
+
+
+def refresh_now():
+    """Refresh whatever the expiry says. -> (ok, days_left, note).
+
+    _refresh() prints the error and returns the store UNCHANGED when Meta says
+    no, so success is decided by the expiry actually moving — not by a return
+    value. A refresh that quietly did nothing is exactly the failure this
+    watchdog exists to catch, and it must not be reported as a success.
+    """
+    try:
+        before = _load()
+    except (RuntimeError, ValueError, OSError) as e:
+        return False, None, str(e).splitlines()[0]
+    was = before.get("expires")
+    after = _refresh(before)
+    left = days_left(after)
+    if after.get("expires") == was:
+        return False, left, "Meta refused the refresh — expiry did not move"
+    return True, left, f"{left:.0f} days left"
+
+
+def token_value():
+    """The raw token, for pushing into a secret store. NEVER log or print this."""
+    return _load()["token"]

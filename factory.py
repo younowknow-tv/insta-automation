@@ -5,6 +5,8 @@
     python factory.py post               # the 9pm IST job (cron calls this)
     python factory.py post --id 25-amsterdam   # the board's Post now, by hand
     python factory.py queue              # print the queue as text
+    python factory.py token              # check the IG token, act if it is low
+    python factory.py token --refresh    # refresh it now, whatever the expiry
     python factory.py park 25-amsterdam --reason "sex-and-society"
     python factory.py approve 25-amsterdam
     python factory.py deny 25-amsterdam
@@ -34,11 +36,12 @@ made up: posting a reel at 4am IST to an Indian audience wastes it. The miss is
 written to the run ledger so the board can show it rather than it looking like
 nothing happened.
 """
-import argparse, datetime as dt, json, re, subprocess, sys
+import argparse, datetime as dt, json, re, subprocess, sys, threading, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from pipeline import config as C
+from pipeline.publish import token as T, host
 
 IST = ZoneInfo("Asia/Kolkata")
 QUEUE = C.ASSETS / "queue.json"
@@ -52,6 +55,8 @@ BOARD_PORT = 8787
 WINDOW = (21, 0), (23, 30)
 MIN_HOURS_BETWEEN = 40          # "every other day", with slack for a late run
 BANK_FLOOR = 3                  # below this the board shouts
+WATCH = C.ASSETS / "token_watch.json"   # throttle state for the token watchdog
+WATCH_EVERY = 1800              # seconds between token checks while the board is up
 
 # Themes and words that always park. Deliberately broad — see the docstring.
 PARK_THEMES = {"sex-and-society", "body-and-science", "mythology-and-ritual"}
@@ -386,6 +391,114 @@ def post(force=False, dry=False, only=None):
     sync()
 
 
+# ------------------------------------------------------- token watchdog
+# current() refreshes the Instagram token only when a publish happens to run with
+# under IG_REFRESH_AT days left. That couples the token's life to posting
+# traffic: an empty bank, a QC failure streak or a fortnight of sleep stalls
+# refresh too, and the token dies at day 60 with nothing in any log. Same shape
+# as the YouTube consent-screen trap. So refresh runs on a clock as well, off the
+# board agent, which is alive whenever this Mac is.
+
+
+def _open_board():
+    """Put the board on screen — the nudge that cannot be switched off.
+
+    `open` needs no notification permission and cannot be suppressed by
+    Notification Centre, and the board already carries the full warning in its
+    banner. Throttled to once a day by the caller: in the warn band this fires
+    at most four times before the D-3 auto-refresh makes it moot.
+    """
+    try:
+        subprocess.run(["/usr/bin/open", f"http://localhost:{BOARD_PORT}"],
+                       capture_output=True, timeout=10)
+    except (OSError, subprocess.SubprocessError) as e:
+        print(f"  could not open the board: {e}")
+
+
+def _push_secrets(seen, st, force=False):
+    """Mirror the token and its expiry into the Actions secrets. -> note.
+
+    Pushed on CHANGE, not on a timer — the expiry only moves when a refresh
+    happens. Seeding it on the first run matters: the next refresh is due at
+    D-3, so a workflow landing before then would otherwise read an empty secret
+    and warn about nothing. A failed push is not recorded, so it retries.
+    """
+    if not C.IG_TOKEN_SECRET:
+        return ""
+    if not force and seen.get("pushed_expires") == st.get("expires"):
+        return ""
+    ok1, n1 = host.gh_secret_set(C.IG_TOKEN_SECRET, T.token_value())
+    ok2, n2 = host.gh_secret_set(C.IG_EXPIRY_SECRET, st.get("expires") or "")
+    if ok1 and ok2:
+        seen["pushed_expires"] = st.get("expires")
+        _save(WATCH, seen)
+        return "; secrets updated"
+    return f"; secrets NOT updated — {n1 if not ok1 else n2}"
+
+
+def token_watch(force=False):
+    """Keep the Instagram token alive on a clock. -> the status dict.
+
+        > IG_WARN_AT  (7)   nothing
+        <= IG_WARN_AT (7)   say so once a day, take no action
+        <= IG_AUTO_AT (3)   refresh unprompted, push it to the Actions secret
+
+    force skips the thresholds and refreshes now. Read-only callers (the board
+    renders on every page load) must use T.status() instead — a page view must
+    never trigger a refresh.
+
+    Everything reaches Gaurav through the board: _open_board() plus the banner.
+    macOS notifications were tried on 2026-12-08 and do not arrive from a CLI or
+    daemon context on this machine — `osascript` exits 0, nothing is delivered,
+    and Script Editor never even appears in System Settings to be allowed. A
+    channel that reports success while delivering nothing is worse than none, so
+    it was removed rather than left in as a hopeful no-op.
+    """
+    st = T.status()
+    today = dt.datetime.now(IST).date().isoformat()
+    seen = _load(WATCH, {})
+
+    if not st["ok"]:
+        if seen.get("warned") != today:
+            _open_board()
+            _log(action="token", result="broken", reason=st["note"])
+            seen["warned"] = today
+            _save(WATCH, seen)
+        return st
+
+    # The cloud copy is kept current regardless of the thresholds: a healthy
+    # local token with a stale secret breaks only the cloud, and silently.
+    synced = _push_secrets(seen, st)
+    if synced:
+        print(f"  token{synced}")
+
+    days = st["days"]
+    if days > C.IG_WARN_AT and not force:
+        return st
+
+    if days <= C.IG_AUTO_AT or force:
+        ok, left, note = T.refresh_now()
+        # force: push even when the expiry did not move, because a stale secret
+        # with a healthy local token breaks only the cloud, and silently.
+        pushed = _push_secrets(seen, T.status(), force=True)
+        _log(action="token", result="refreshed" if ok else "refresh-failed",
+             reason=f"{note}{pushed}")
+        if not ok:
+            _open_board()
+        seen["refreshed"], seen["warned"] = today, None
+        _save(WATCH, seen)
+        print(f"  token: {'refreshed' if ok else 'REFRESH FAILED'} — {note}{pushed}")
+        return T.status()
+
+    if seen.get("warned") != today:
+        _open_board()
+        _log(action="token", result="warned", reason=f"{days:.1f} days left")
+        seen["warned"] = today
+        _save(WATCH, seen)
+        print(f"  token: {days:.1f} days left (warned)")
+    return st
+
+
 # ---------------------------------------------------------------- the board
 
 def _perf():
@@ -520,6 +633,31 @@ def board_html():
         warn = (f"<div class=alert>Bank is down to <b>{len(ready)}</b>. "
                 f"Below {BANK_FLOOR} the schedule runs dry.</div>")
 
+    # Read-only: the watchdog thread does the acting. A page load must never
+    # trigger a token refresh.
+    tok = T.status()
+    tok_badge = "--" if not tok["ok"] else f"{tok['days']:.0f}d"
+    tokbox = ""
+    if not tok["ok"]:
+        tokbox = f"<div class='alert bad'>Instagram token: {tok['note']}</div>"
+    elif tok["days"] <= C.IG_AUTO_AT:
+        # The invariant worth knowing: a successful auto-refresh puts 60 days
+        # back on the clock. So seeing the token at or under IG_AUTO_AT here
+        # means the refresh already ran and FAILED — this is not "nearly due",
+        # it is broken, and it needs hands.
+        tokbox = (f"<div class='alert bad'>Instagram token has "
+                  f"<b>{tok['days']:.1f} days</b> left and auto-refresh has "
+                  f"already failed — a successful one would have reset it to 60. "
+                  f"Run <code>python factory.py token --refresh</code> and read "
+                  f"the error; if Meta refuses, re-run "
+                  f"<code>publish.py --login</code> with a fresh token from the "
+                  f"dashboard.</div>")
+    elif tok["days"] <= C.IG_WARN_AT:
+        tokbox = (f"<div class='alert'>Instagram token expires in "
+                  f"<b>{tok['days']:.0f} days</b>. It refreshes itself at "
+                  f"{C.IG_AUTO_AT} days with this Mac on — or run "
+                  f"<code>python factory.py token --refresh</code>.</div>")
+
     return f"""<!DOCTYPE html>
 <html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
@@ -564,18 +702,22 @@ def board_html():
  .tag.ok{{color:var(--ok)}} .tag.bad{{color:var(--bad)}} .tag.warn{{color:var(--warn)}}
  .alert{{background:#3a2a00;border:1px solid var(--warn);border-radius:10px;
    padding:12px 16px;margin:14px 0}}
+ .alert.bad{{background:#3d1d1b;border-color:var(--bad)}}
+ code{{background:#0b0e13;border:1px solid var(--line);border-radius:5px;
+   padding:1px 6px;font-size:13px}}
  ul{{margin:0;padding-left:20px}} li{{margin:3px 0}}
  @media (max-width:560px){{ body{{padding:16px}} }}
 </style></head><body>
 <h1>Reel Factory</h1>
 <div class=muted>{dt.datetime.now(IST):%a %d %b, %H:%M} IST · posts every other day at 9pm IST</div>
-{live}{warn}
+{live}{warn}{tokbox}
 <div class=strip>
   <div class=stat><b>{len(ready)}</b><span>ready to post</span></div>
   <div class=stat><b>{len(parked)}</b><span>awaiting you</span></div>
   <div class=stat><b>{len(posted)}</b><span>posted</span></div>
   <div class="stat t"><b>{nx_when}</b><span>next post · {nx_what}</span></div>
   <div class=stat><b>{len(unpinned)}</b><span>need pinning</span></div>
+  <div class=stat><b>{tok_badge}</b><span>token</span></div>
 </div>
 
 <h2>Parking lot — needs your call</h2>
@@ -704,6 +846,19 @@ def serve():
 
     # localhost only: the board shows unpublished work and performance data,
     # and binding it to the network would put that on the Wi-Fi.
+    def watch_loop():
+        """Check the token now, then every WATCH_EVERY. Never dies: a watchdog
+        that can be killed by one bad reply is worse than none, because the
+        board keeps looking healthy."""
+        while True:
+            try:
+                token_watch()
+            except Exception as e:
+                print(f"  token watch error: {type(e).__name__}: {e}")
+            time.sleep(WATCH_EVERY)
+
+    threading.Thread(target=watch_loop, daemon=True).start()
+
     srv = HTTPServer(("127.0.0.1", BOARD_PORT), H)
     print(f"  board on http://localhost:{BOARD_PORT}  (ctrl-c to stop)")
     srv.serve_forever()
@@ -791,6 +946,9 @@ if __name__ == "__main__":
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--id", help="post this one now, ignoring window and floor")
     sub.add_parser("queue")
+    tk = sub.add_parser("token")
+    tk.add_argument("--refresh", action="store_true",
+                    help="refresh now, whatever the expiry says")
     sub.add_parser("install")
     sub.add_parser("uninstall")
     for name in ("park", "approve", "deny"):
@@ -807,6 +965,9 @@ if __name__ == "__main__":
         install(remove=True)
     elif a.cmd == "post":
         post(force=a.force, dry=a.dry_run, only=a.id)
+    elif a.cmd == "token":
+        st = token_watch(force=a.refresh)
+        print(f"  {'%.1f days left' % st['days'] if st['ok'] else st['note']}")
     elif a.cmd == "queue":
         for sid, r in sorted(sync().items()):
             flag = f"  <- {r['reason']}" if r.get("reason") and r["state"] == "parked" else ""

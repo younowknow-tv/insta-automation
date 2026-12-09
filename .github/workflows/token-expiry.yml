@@ -1,0 +1,76 @@
+# Warn about the Instagram token while the Mac is off.
+#
+# The watchdog in factory.py keeps the token alive, but only when this Mac is
+# on: it refreshes unprompted at D-3 and opens the board at D-7. If the machine
+# is shut for that whole stretch, nothing says a word. This job is the one
+# channel that does not care whether the Mac exists.
+#
+# It reads IG_TOKEN_EXPIRES, a secret the watchdog mirrors on every change
+# (factory.py::_push_secrets). It never reads the token itself.
+#
+# HOW IT TELLS YOU: by FAILING. GitHub notifies on a failed workflow run, which
+# reaches email and the GitHub mobile app, and leaves nothing public behind but
+# a red X — deliberately, because this repo is public and an issue would not be.
+# A green run means the token is fine. There is no "all clear" notification.
+#
+# NOTE: GitHub disables scheduled workflows in a public repo after 60 days with
+# no commits. This repo is committed to most weeks, so that is unlikely — but if
+# the warnings ever stop arriving, check that before suspecting this file.
+name: token expiry
+
+on:
+  schedule:
+    - cron: "0 13 * * *"      # 08:00 US Eastern, when Gaurav is awake
+  workflow_dispatch:           # "Run workflow" in the Actions tab, to test it
+
+permissions: {}                # reads no repo content and writes none
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Days left on the Instagram token
+        env:
+          EXPIRES: ${{ secrets.IG_TOKEN_EXPIRES }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, os, sys
+
+          raw = (os.environ.get("EXPIRES") or "").strip()
+          fix = (
+              "Refresh it on the Mac:\n"
+              "    cd ~/Projects/Insta_Automation\n"
+              "    PYTHONPATH=. .venv/bin/python factory.py token --refresh\n"
+              "If Meta refuses, the token is past saving — take a fresh one from\n"
+              "the Instagram app dashboard and run:\n"
+              "    PYTHONPATH=. .venv/bin/python publish.py --login <short-lived-token>"
+          )
+
+          if not raw:
+              # No secret at all means the Mac has not pushed since this workflow
+              # landed, so the token's state is simply unknown. Worth failing on:
+              # silence here would be indistinguishable from a healthy token.
+              print("::error title=Token state unknown::IG_TOKEN_EXPIRES is not set. "
+                    "The Mac has not pushed it — run factory.py token on the Mac.")
+              sys.exit(1)
+
+          # Never print `raw`: it is a secret, so Actions masks it and the log
+          # would read "***" where a date should be.
+          left = (dt.datetime.fromisoformat(raw)
+                  - dt.datetime.now(dt.timezone.utc)).total_seconds() / 86400
+
+          if left <= 0:
+              print(f"::error title=Instagram token has EXPIRED::"
+                    f"{-left:.0f} days ago. Publishing is down until it is replaced.")
+              print(fix)
+              sys.exit(1)
+          if left <= 5:
+              print(f"::error title=Instagram token expires in {left:.1f} days::"
+                    f"The Mac refreshes it by itself at 3 days left — this only "
+                    f"matters if the Mac stays off. Nothing posts while it is dead, "
+                    f"so there is no rush beyond that.")
+              print(fix)
+              sys.exit(1)
+
+          print(f"Token is fine: {left:.1f} days left.")
+          PY

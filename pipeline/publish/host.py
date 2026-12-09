@@ -82,3 +82,30 @@ def public_url(mp4):
     if C.VIDEO_HOST == "github":
         return github_release(mp4)
     raise RuntimeError(f"VIDEO_HOST={C.VIDEO_HOST!r} has no uploader; pass --video-url instead")
+
+
+def gh_secret_set(name, value, repo=None):
+    """Write value into an Actions secret on repo. -> (ok, note).
+
+    The value goes in on STDIN, never argv: an argument is visible in `ps` to
+    every process on the machine for as long as the command runs, and this one
+    is a 60-day Instagram token. `gh secret set` reads stdin when --body is
+    omitted, and encrypts locally before sending.
+
+    Nothing reads this secret yet — the Phase 2 workflow does not exist. Pushing
+    it early is deliberate: by the time the workflow lands, the secret is already
+    there and already being kept fresh.
+    """
+    repo = repo or C.PUBLISH_REPO
+    if not repo:
+        return False, "PUBLISH_REPO not set"
+    exe = gh_bin()
+    if not exe:
+        return False, "gh CLI not found"
+    r = subprocess.run([exe, "secret", "set", name, "--repo", repo],
+                       input=value, capture_output=True, text=True)
+    if r.returncode != 0:
+        # Never echo r.stdout wholesale here; gh does not print the value back,
+        # but a future version might and this runs unattended.
+        return False, (r.stderr or "gh secret set failed").strip()[:200]
+    return True, f"{name} set on {repo}"

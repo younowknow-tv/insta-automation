@@ -65,6 +65,19 @@ IG_API        = "https://graph.instagram.com/v25.0"
 IG_TOKEN_HOST = "https://graph.instagram.com"      # token exchange/refresh live off-version
 IG_TOKEN_FILE = ASSETS / "ig_token.json"
 IG_REFRESH_AT = 10          # days left on the 60-day token before we auto-refresh
+# The watchdog in factory.py, not publish time. IG_REFRESH_AT only fires when a
+# publish happens to run, so a stall in posting used to stall refresh with it and
+# the token died quietly at day 60 — the same silent death the YouTube consent
+# screen sets up at 7 days. These two are time-triggered instead, and run off the
+# board agent, which is alive whenever this Mac is.
+IG_WARN_AT    = 7           # days left: start saying so, take no action
+IG_AUTO_AT    = 3           # days left: refresh unprompted, no question asked
+# Actions secret the refreshed token is pushed into. Empty = do not push.
+IG_TOKEN_SECRET = os.getenv("IG_TOKEN_SECRET", "IG_ACCESS_TOKEN")
+# ...and one for its expiry, so the Phase 2 cron can warn BEFORE the token dies
+# without the Mac being involved. Not a credential; it rides in a secret because
+# that is the store the workflow already reads.
+IG_EXPIRY_SECRET = os.getenv("IG_EXPIRY_SECRET", "IG_TOKEN_EXPIRES")
 IG_POLL_EVERY = 5           # seconds between container status checks
 IG_POLL_MAX   = 300         # give up on a stuck container after this many seconds
 

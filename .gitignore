@@ -19,3 +19,13 @@ assets/insights.jsonl
 assets/queue.json
 assets/runs.jsonl
 output/*.log
+
+# watchdog throttle state: local, not source
+assets/token_watch.json
+
+# Source footage: stock clips and stills, hundreds of MB. Rendering uses them,
+# git must never hold them — history is permanent and this repo is public.
+assets/*.mp4
+assets/*.jpg
+assets/*.jpeg
+assets/*.png
