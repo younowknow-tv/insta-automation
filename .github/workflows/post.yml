@@ -74,7 +74,12 @@ jobs:
           IG_TOKEN_EXPIRES: ${{ secrets.IG_TOKEN_EXPIRES }}
           PYTHONPATH: .
         run: |
-          python factory.py post --cloud ${{ inputs.dry_run && '--dry-run' || '' }}
+          # A dry run also passes --force, so it exercises the token, the
+          # bank and the pick instead of stopping at the window check and
+          # telling us only that the YAML parsed. --force is reachable ONLY
+          # together with --dry-run: there is deliberately no way to make this
+          # workflow post outside the window or under the floor.
+          python factory.py post --cloud ${{ inputs.dry_run && '--force --dry-run' || '' }}
 
       # published.json is the one piece of state the cloud creates and the Mac
       # needs back: sync() reads it to mark a reel posted, and without it the
