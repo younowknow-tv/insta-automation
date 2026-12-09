@@ -5,7 +5,7 @@ screen sets at 7 days. So we persist the expiry alongside the token and refresh
 it whenever a publish runs with less than IG_REFRESH_AT days left. A daily cron
 therefore keeps the token alive forever without anyone thinking about it.
 """
-import json, time, datetime as dt, requests
+import json, os, time, datetime as dt, requests
 from .. import config as C
 
 
@@ -18,16 +18,53 @@ def _save(token, user_id, expires_in):
     }, indent=1))
 
 
+_ENV_CACHE = {}
+
+
+def _from_env():
+    """-> a read-only store built from the environment, or None.
+
+    assets/ig_token.json is gitignored and never leaves this Mac, so a cloud
+    runner has no token file. It gets the token as an Actions secret instead.
+    The store is marked read-only: refresh stays on the Mac by decision (Gap 3),
+    because a runner is wiped after the job and a token it refreshed would be
+    lost — leaving the real one invalidated and nothing able to post.
+
+    user_id is not carried as a secret; it is read from /me once per process.
+    One request, and one fewer value that can drift out of step with the token.
+    """
+    tok = os.getenv("IG_ACCESS_TOKEN", "").strip()
+    if not tok:
+        return None
+    if _ENV_CACHE.get("token") == tok:
+        return dict(_ENV_CACHE)
+    who = _me(tok)                      # raises loudly if the secret is stale
+    store = {"token": tok,
+             "user_id": who.get("user_id") or who["id"],
+             "expires": os.getenv("IG_TOKEN_EXPIRES", "").strip() or None,
+             "source": "env"}
+    _ENV_CACHE.clear()
+    _ENV_CACHE.update(store)
+    return dict(store)
+
+
 def _load():
-    if not C.IG_TOKEN_FILE.exists():
-        raise RuntimeError(
-            "No Instagram token yet. Run:  python publish.py --login <short-lived-token>\n"
-            "  (get one from the Instagram app dashboard -> API setup with Instagram login)")
-    return json.loads(C.IG_TOKEN_FILE.read_text())
+    # The file wins when it exists: on the Mac that is the live, refreshable
+    # copy, and the env var would be a stale mirror of it.
+    if C.IG_TOKEN_FILE.exists():
+        return json.loads(C.IG_TOKEN_FILE.read_text())
+    env = _from_env()
+    if env:
+        return env
+    raise RuntimeError(
+        "No Instagram token yet. Run:  python publish.py --login <short-lived-token>\n"
+        "  (get one from the Instagram app dashboard -> API setup with Instagram login)")
 
 
 def days_left(store=None) -> float:
     store = store or _load()
+    if not store.get("expires"):
+        raise ValueError("token store carries no expiry")
     exp = dt.datetime.fromisoformat(store["expires"])
     return (exp - dt.datetime.now(dt.timezone.utc)).total_seconds() / 86400
 
@@ -90,6 +127,15 @@ def _refresh(store):
 def current():
     """-> (token, ig_user_id), refreshing first if the token is close to dying."""
     store = _load()
+    if store.get("source") == "env":
+        # Read-only. No refresh (it would be lost with the runner) and no
+        # expiry gate when the mirror carries no date — Meta will reject a
+        # dead token far more clearly than a guess here would.
+        if store.get("expires") and days_left(store) <= 0:
+            raise RuntimeError(
+                "the IG_ACCESS_TOKEN secret has expired. On the Mac: "
+                "`factory.py token --refresh`, or `publish.py --login` if that fails.")
+        return store["token"], store["user_id"]
     left = days_left(store)
     if left <= 0:
         raise RuntimeError("Instagram token expired. Re-run --login with a fresh "

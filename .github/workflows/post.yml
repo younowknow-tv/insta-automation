@@ -1,0 +1,148 @@
+# The 9pm IST post, run on GitHub's clock instead of this MacBook's.
+#
+# launchd does not wake a sleeping Mac for a StartCalendarInterval job. It runs
+# the missed job at the next wake, post() sees 03:26 IST, refuses, and the day
+# is gone — visible only to whoever reads output/post.log. This runs whether the
+# laptop is open or shut.
+#
+# It cannot post everything the Mac can, by design. The bank here is clean AND
+# staged: why_park() is re-run against the script, so a reel needing a human
+# look has no path to an unattended post. Those stay on the board's Post now.
+#
+# One cron line, not the local two. launchd fires on local clock time and
+# drifts an hour against IST twice a year with US daylight saving, which is why
+# the agent runs at both 10:30 and 11:30 local. GitHub's cron is UTC and IST
+# has no DST, so one line covers the year.
+#
+# 16:50 UTC = 22:20 IST, deliberately NOT 21:00 alongside the local agent. The
+# floor is checked against the account, but that only helps if one poster has
+# finished before the other looks: fire both at 21:00 and they read the same
+# 48-hour gap in the same second and both post. 80 minutes behind the Mac, the
+# account already shows tonight's reel and this run stands down — which is what
+# a backup should do. It only posts when the Mac did not.
+#
+# :50 rather than :00 on purpose. GitHub queues scheduled jobs and the top of
+# the hour is the worst of it; delays of 10-30 minutes are normal and the
+# posting window closes at 23:30 IST, leaving 70 minutes of slack here.
+name: post a reel
+
+on:
+  schedule:
+    - cron: "50 16 * * *"       # 22:20 IST — 80 min behind the local agent
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Pick the reel and stop before publishing"
+        type: boolean
+        default: true
+
+# Never two posting jobs at once. A slow container poll can run minutes, and a
+# retried or manually-dispatched run overlapping the cron would race the floor
+# check — both would read the same last-post time and both would post.
+concurrency:
+  group: post-a-reel
+  cancel-in-progress: false
+
+permissions:
+  contents: write              # step 5: commit published.json back
+  issues: write                # step 6: the pin queue
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history: the ledger step rebases onto origin/main, and a
+          # depth-1 checkout has no common ancestor to rebase against.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Not pipeline/requirements.txt — that carries faster-whisper for the
+      # render path, which is minutes of install for a job that never aligns
+      # a word. Publishing needs an HTTP client and dotenv.
+      - name: Install
+        run: pip install --quiet requests python-dotenv
+
+      - name: Post
+        id: post
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_TOKEN_EXPIRES: ${{ secrets.IG_TOKEN_EXPIRES }}
+          PYTHONPATH: .
+        run: |
+          python factory.py post --cloud ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      # published.json is the one piece of state the cloud creates and the Mac
+      # needs back: sync() reads it to mark a reel posted, and without it the
+      # queue here would re-offer a reel that is already live.
+      - name: Commit the ledger
+        id: ledger
+        run: |
+          if git diff --quiet -- assets/published.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Ledger unchanged — nothing was published."
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          SID=$(python3 -c "
+          import json, pathlib
+          pub = json.loads(pathlib.Path('assets/published.json').read_text())
+          print(max(pub, key=lambda k: pub[k].get('at', '')))")
+          git add assets/published.json
+          git commit -m "$SID posted from the cloud"
+          # The Mac pushes to this branch too. Rebase rather than force: the
+          # ledger is append-mostly, and losing a local commit to win a race
+          # would lose a post record. fetch+rebase explicitly, not `git pull`:
+          # checkout@v4 leaves a detached HEAD with no upstream for pull to
+          # infer, and this must not depend on inferring one.
+          for i in 1 2 3; do
+            git fetch origin main \
+              && git rebase origin/main \
+              && git push origin HEAD:main \
+              && echo "pushed $SID" && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          echo "::error title=Ledger not pushed::The reel IS live but published.json did not push. Pull it by hand before the next run, or the same reel may post twice."
+          exit 1
+
+      # Pinning is a hard QC requirement and the API cannot do it. Locally the
+      # reminder is printed into post.log, which nobody reads. A comment on one
+      # long-lived issue notifies the GitHub mobile app, which is the point.
+      - name: Pin queue
+        if: steps.ledger.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY' > /tmp/pin-body.md
+          import json, pathlib
+          pub = json.loads(pathlib.Path("assets/published.json").read_text())
+          rows = sorted(((v.get("at",""), k, v) for k, v in pub.items()
+                         if v.get("permalink") and not v.get("pinned")))
+          print("**Pin the source comment on these.** The Graph API cannot pin; "
+                "it has to be a thumb.\n")
+          for at, sid, v in rows:
+              print(f"- [ ] `{sid}` — {v['permalink']}  ({at[:10]})")
+          print("\nThen on the Mac, so the board stops counting them:\n")
+          print("```bash")
+          for _, sid, _ in rows:
+              print(f"python factory.py pinned {sid}")
+          print("```")
+          PY
+          TITLE="Pin queue — source comments awaiting a pin"
+          NUM=$(gh issue list --repo "$REPO" --state open --search "$TITLE in:title" \
+                  --json number,title \
+                  --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")
+          if [ -z "$NUM" ]; then
+            gh issue create --repo "$REPO" --title "$TITLE" \
+              --body-file /tmp/pin-body.md
+          else
+            gh issue comment "$NUM" --repo "$REPO" --body-file /tmp/pin-body.md
+          fi

@@ -4,7 +4,7 @@ Instagram Login path (Creator account, no Facebook Page, no App Review), per the
 settled decision in CLAUDE.md. Meta renders the video server-side, so the
 container is not publishable the instant it is created — hence the poll.
 """
-import time, requests
+import datetime as dt, time, requests
 from .. import config as C
 
 
@@ -103,3 +103,35 @@ def insights(token, media_id, metrics):
         vals = row.get("values") or [{}]
         out[row["name"]] = vals[0].get("value")
     return out
+
+
+def latest_post(token, uid):
+    """-> (datetime_utc, permalink) of the account's newest post, or (None, "").
+
+    The authoritative answer to "when did we last post", and the only one both
+    posters can see. Phase 2 runs a cloud cron alongside the local launchd
+    agent, and each keeps its own view of published.json — the cloud reads the
+    committed copy, the Mac writes an uncommitted one. Two posters consulting
+    two ledgers at the same minute both conclude the floor has passed, and the
+    channel gets two reels in a night. Asking Instagram removes the guess.
+
+    Meta returns '+0000' with no colon, which datetime.fromisoformat cannot
+    parse before Python 3.11, and this runs on 3.9.
+    """
+    d = _call("GET", f"{uid}/media", token, fields="timestamp,permalink", limit=1)
+    rows = d.get("data") or []
+    if not rows:
+        return None, ""
+    ts = rows[0].get("timestamp")
+    if not ts:
+        return None, ""
+    return _parse(ts), rows[0].get("permalink", "")
+
+
+def _parse(ts):
+    for fmt in ("%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%S.%f%z"):
+        try:
+            return dt.datetime.strptime(ts, fmt)
+        except ValueError:
+            continue
+    raise RuntimeError(f"cannot parse Instagram timestamp {ts!r}")

@@ -98,16 +98,50 @@ def source_comment(sid, spec):
     return full
 
 
-def preflight(sid):
-    """Hard gates. Everything that can fail cheaply fails here, before any upload."""
+RELEASE = C.ASSETS / "release.json"
+
+
+def _staged(sid):
+    """-> the staging manifest row for sid, or None. Written by `factory.py stage`."""
+    if not RELEASE.exists():
+        return None
+    return json.loads(RELEASE.read_text()).get(sid)
+
+
+def preflight(sid, source="local"):
+    """Hard gates. Everything that can fail cheaply fails here, before any upload.
+
+    source="release" is the cloud path: there is no output/ on a runner, so the
+    local-file gate and ffprobe QC cannot run. They are not skipped — they ran
+    on this Mac at staging time and the verdict is recorded in the manifest.
+    A reel reaches the manifest only by passing QC, so an absent or
+    QC-failing row is a refusal, not a shrug.
+    """
     spec_path = C.SCRIPTS / f"{sid}.json"
     if not spec_path.exists():
         raise RuntimeError(f"no script {spec_path}")
     spec = json.loads(spec_path.read_text())
 
-    # The non-negotiable from CLAUDE.md: no source, no publish.
+    # The non-negotiable from CLAUDE.md: no source, no publish. This one is
+    # checked from the script, so it holds identically in the cloud.
     if not spec.get("pinned_comment", "").strip():
         raise RuntimeError(f"{sid} has no pinned_comment — hard QC fail, not publishing")
+
+    if sid in _ledger():
+        raise RuntimeError(f"{sid} already published ({_ledger()[sid]['at']}) — "
+                           f"delete its row from {LEDGER.name} to force a repost")
+
+    if source == "release":
+        row = _staged(sid)
+        if not row:
+            raise RuntimeError(f"{sid} is not staged — run `factory.py stage` on the Mac")
+        if row.get("qc") != "pass":
+            raise RuntimeError(f"{sid} staged with qc={row.get('qc')!r} — not publishing")
+        if not row.get("url"):
+            raise RuntimeError(f"{sid} staged with no url")
+        print(f"  staged  {row['seconds']}s  {row['mb']}MB  (QC passed "
+              f"{row['staged_at'][:10]} on the Mac)")
+        return spec, None
 
     # pack.py moves a reel into output/<id>/ — that FINISHED file is what gets posted
     mp4 = next((c for c in (C.OUTPUT / sid / f"{sid}.mp4", C.OUTPUT / f"{sid}.mp4") if c.exists()), None)
@@ -116,10 +150,6 @@ def preflight(sid):
     dur, mb, fails = qc(mp4)
     if fails:
         raise RuntimeError(f"{sid} fails QC: {'; '.join(fails)}")
-
-    if sid in _ledger():
-        raise RuntimeError(f"{sid} already published ({_ledger()[sid]['at']}) — "
-                           f"delete its row from {LEDGER.name} to force a repost")
     print(f"  QC pass  {dur:.1f}s  {mb:.1f}MB")
     return spec, mp4
 
@@ -226,13 +256,26 @@ def publish_card(cid, dry=False, comment=True):
     return media_id
 
 
-def publish_one(sid, dry=False, video_url=None, comment=True):
+def publish_one(sid, dry=False, video_url=None, comment=True, source="local"):
     print(f"\n=== publishing {sid} ===")
-    spec, mp4 = preflight(sid)
+    spec, mp4 = preflight(sid, source=source)
     tok, uid = T.current()
     cap = caption_with_credits(sid, spec)
+    how = "publish.py --source=release" if source == "release" else "publish.py"
 
-    url = video_url or host.public_url(mp4)
+    if video_url:
+        url = video_url
+    elif source == "release":
+        url = _staged(sid)["url"]
+        # Meta fetches this URL itself and reports only that the container
+        # failed. Checking first turns "container ERROR" into a sentence that
+        # names the cause, and catches an asset deleted off the release since
+        # staging — the one way the manifest can lie.
+        if not host._reachable(url):
+            raise RuntimeError(f"staged url is not reachable, Meta will fail too:\n  {url}")
+        print(f"  hosted {url}")
+    else:
+        url = host.public_url(mp4)
     cid = ig.container(tok, uid, url, cap)
     ig.wait(tok, cid)
 
@@ -245,7 +288,7 @@ def publish_one(sid, dry=False, video_url=None, comment=True):
     # unrecorded live reel would be posted a second time on retry.
     now = dt.datetime.now(dt.timezone.utc).isoformat()
     _record(sid, media_id=media_id, permalink=None, comment_id=None, at=now,
-            pinned=False, how="publish.py")
+            pinned=False, how=how)
     print(f"  PUBLISHED media_id {media_id} (recorded)")
 
     try:
@@ -261,7 +304,7 @@ def publish_one(sid, dry=False, video_url=None, comment=True):
         cmt = ig.comment(tok, media_id, src)
         print(f"  source comment {cmt}")
     _record(sid, media_id=media_id, permalink=link, comment_id=cmt, at=now,
-            pinned=False, how="publish.py")
+            pinned=False, how=how)
 
     if cmt:
         print(f"\n  ACTION REQUIRED — pin the source comment by hand:\n    {link}")
@@ -277,6 +320,9 @@ if __name__ == "__main__":
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--video-url", help="skip hosting, use this public URL")
+    ap.add_argument("--source", choices=("local", "release"), default="local",
+                    help="'release' publishes from the staged URL with no local "
+                         "mp4 — the cloud path; QC is read from the manifest")
     ap.add_argument("--card", action="store_true",
                     help="the id is a static card in content/cards/, not a reel")
     ap.add_argument("--no-comment", action="store_true",
@@ -296,7 +342,7 @@ if __name__ == "__main__":
             publish_card(a.script_id, dry=a.dry_run, comment=not a.no_comment)
         else:
             publish_one(a.script_id, dry=a.dry_run, video_url=a.video_url,
-                        comment=not a.no_comment)
+                        comment=not a.no_comment, source=a.source)
     except Exception as e:
         print(f"\nFAILED: {e}")
         sys.exit(1)

@@ -109,3 +109,21 @@ def gh_secret_set(name, value, repo=None):
         # but a future version might and this runs unattended.
         return False, (r.stderr or "gh secret set failed").strip()[:200]
     return True, f"{name} set on {repo}"
+
+
+def release_assets(repo=None, tag=None):
+    """-> {asset_name: public_url} for everything hanging off the release.
+
+    Read-only counterpart to github_release, so the staging step can tell what
+    is already uploaded without re-pushing 30MB to find out.
+    """
+    repo = repo or C.PUBLISH_REPO
+    tag = tag or C.PUBLISH_TAG
+    if not repo:
+        raise RuntimeError("PUBLISH_REPO not set (owner/repo) — see .env.example")
+    code, out, err = _gh("release", "view", tag, "--repo", repo, "--json", "assets")
+    if code != 0:
+        if "release not found" in err.lower() or "not found" in err.lower():
+            return {}
+        raise RuntimeError(f"gh release view failed: {err[:300]}")
+    return {a["name"]: a["url"] for a in json.loads(out).get("assets", [])}

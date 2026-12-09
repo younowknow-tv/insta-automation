@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Tests for the Phase 2 cloud publish path.
+
+    PYTHONPATH=. .venv/bin/python test_cloud_post.py
+
+The one that matters is cloud_bank: it is the thing standing between an
+unattended runner and a reel Gaurav has not cleared. Everything is redirected
+at temp files and every network call is stubbed, so this never posts, never
+uploads, and never touches the live token.
+"""
+import datetime as dt, json, pathlib, sys, tempfile
+
+import factory as F
+from pipeline.publish import token as T, instagram as ig
+
+OK = FAIL = 0
+
+
+def check(name, got, want):
+    global OK, FAIL
+    if got == want:
+        OK += 1
+        print(f"  PASS  {name}")
+    else:
+        FAIL += 1
+        print(f"  FAIL  {name}\n          got  {got!r}\n          want {want!r}")
+
+
+def sandbox():
+    """Point every path at a fresh temp dir. Returns the dir."""
+    d = pathlib.Path(tempfile.mkdtemp())
+    (d / "scripts").mkdir()
+    F.QUEUE = d / "queue.json"
+    F.RUNS = d / "runs.jsonl"
+    F.PUBLISHED = d / "published.json"
+    F.RELEASE = d / "release.json"
+    F.SCRIPTS = d / "scripts"
+    return d
+
+
+def script(d, sid, **kw):
+    spec = {"id": sid, "theme": "kitchen-history", "title_hi": sid,
+            "caption": "x", "pinned_comment": "src", "beats": []}
+    spec.update(kw)
+    (d / "scripts" / f"{sid}.json").write_text(json.dumps(spec))
+    return spec
+
+
+def staged(d, *ids):
+    F.RELEASE.write_text(json.dumps(
+        {s: {"url": f"https://example.invalid/{s}.mp4", "qc": "pass",
+             "mb": 20, "seconds": 70, "staged_at": "2026-12-09T00:00:00+00:00"}
+         for s in ids}))
+
+
+# ---------------------------------------------------------------- cloud_bank
+d = sandbox()
+script(d, "a-clean")
+script(d, "b-themed", theme="body-and-science")
+script(d, "c-review", review="needs a look at the health claim")
+script(d, "d-word", caption="यौन शिक्षा पर एक बात")
+script(d, "e-unstaged")
+staged(d, "a-clean", "b-themed", "c-review", "d-word")
+# every one of them rendered and in the bank as far as the queue knows
+F.QUEUE.write_text(json.dumps(
+    {s: {"state": st} for s, st in
+     [("a-clean", "ready"), ("b-themed", "approved"), ("c-review", "approved"),
+      ("d-word", "ready"), ("e-unstaged", "ready")]}))
+
+q = json.loads(F.QUEUE.read_text())
+check("bank() offers all five", F.bank(q),
+      ["a-clean", "b-themed", "c-review", "d-word", "e-unstaged"])
+check("cloud_bank keeps only the clean, staged one", F.cloud_bank(q), ["a-clean"])
+check("an APPROVED parked-theme reel is still refused",
+      "b-themed" in F.cloud_bank(q), False)
+check("an APPROVED review-flagged reel is still refused",
+      "c-review" in F.cloud_bank(q), False)
+check("a keyword hit is refused", "d-word" in F.cloud_bank(q), False)
+check("clean but unstaged is refused", "e-unstaged" in F.cloud_bank(q), False)
+
+# The implementation note in the plan, as a test: a decision file arriving in
+# the cloud must not widen what the cloud will post.
+F.RUNS.write_text(json.dumps({"action": "approved", "id": "b-themed",
+                              "at": "2026-12-09T00:00:00+00:00"}) + "\n")
+check("replaying an approval does not widen the cloud bank",
+      F.cloud_bank(F.sync()), ["a-clean"])
+
+
+# ------------------------------------------------------------------ the floor
+d = sandbox()
+script(d, "a-clean")
+staged(d, "a-clean")
+F.QUEUE.write_text(json.dumps({"a-clean": {"state": "ready"}}))
+now = dt.datetime.now(dt.timezone.utc)
+
+# ledger says it is time; the ACCOUNT says we posted an hour ago. The cloud and
+# the Mac cannot see each other's ledger, so this is the only guard against two
+# reels in one night.
+F.PUBLISHED.write_text(json.dumps(
+    {"old": {"at": (now - dt.timedelta(hours=99)).isoformat(), "permalink": "p"}}))
+T.current = lambda: ("tok", "uid")
+ig.latest_post = lambda t, u: (now - dt.timedelta(hours=1), "https://x/reel/1")
+posted = []
+F.post = F.post  # keep the real one
+import subprocess
+subprocess.run = lambda *a, **k: (_ for _ in ()).throw(
+    AssertionError("publish.py must NOT run when the floor blocks"))
+check("account's recent post blocks a post the ledger would have allowed",
+      F.post(cloud=True), "skipped")
+
+# both agree it is time -> it proceeds as far as the publish call
+ig.latest_post = lambda t, u: (now - dt.timedelta(hours=99), "https://x/reel/1")
+check("both clear -> dry run picks the reel", F.post(cloud=True, dry=True), "dry")
+
+# the account cannot be read: the cloud refuses rather than guessing
+def boom(t, u):
+    raise RuntimeError("Meta is down")
+ig.latest_post = boom
+check("unreadable account blocks the cloud", F.post(cloud=True), "blocked")
+
+# ...but the Mac proceeds on its own ledger, with a warning
+check("unreadable account does NOT block the Mac",
+      F.post(cloud=False, dry=True), "dry")
+
+
+# ----------------------------------------------------------- nothing to post
+d = sandbox()
+script(d, "b-themed", theme="body-and-science")
+staged(d)
+F.QUEUE.write_text(json.dumps({"b-themed": {"state": "approved"}}))
+ig.latest_post = lambda t, u: (now - dt.timedelta(hours=99), "https://x/reel/1")
+check("a bank of held reels reads as empty to the cloud",
+      F.post(cloud=True), "empty")
+rows = [json.loads(l) for l in F.RUNS.read_text().splitlines() if l.strip()]
+check("and it says so in the ledger, marked cloud",
+      (rows[-1]["result"], rows[-1].get("where"), "held for the Mac" in rows[-1]["reason"]),
+      ("empty", "cloud", True))
+
+
+# -------------------------------------------------------------- the manifest
+d = sandbox()
+script(d, "a-clean")
+staged(d, "a-clean")
+F.QUEUE.write_text(json.dumps({}))
+q = F.sync()
+check("a staged reel counts as rendered with no local file",
+      q["a-clean"]["state"], "ready")
+
+print(f"\n{OK} passed, {FAIL} failed")
+sys.exit(1 if FAIL else 0)

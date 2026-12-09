@@ -4,6 +4,9 @@
     python factory.py board              # serve the board at localhost:8787
     python factory.py post               # the 9pm IST job (cron calls this)
     python factory.py post --id 25-amsterdam   # the board's Post now, by hand
+    python factory.py post --cloud       # the Actions path: staged clean reels only
+    python factory.py stage              # pre-upload the bank, record QC + URL
+    python factory.py pinned 17-mirch    # record that you pinned its comment
     python factory.py queue              # print the queue as text
     python factory.py token              # check the IG token, act if it is low
     python factory.py token --refresh    # refresh it now, whatever the expiry
@@ -41,7 +44,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from pipeline import config as C
-from pipeline.publish import token as T, host
+from pipeline.publish import token as T, host, instagram as ig
 
 IST = ZoneInfo("Asia/Kolkata")
 QUEUE = C.ASSETS / "queue.json"
@@ -137,8 +140,14 @@ def sync():
         # pack.py moves a finished reel into output/<id>/, so a bank reel has
         # no loose mp4 at the top level. Checking only the top level marked the
         # whole bank as unrendered.
+        # ...and a staged reel counts as rendered even with no local file at
+        # all. output/ is gitignored, so on a cloud runner every reel looked
+        # unrendered and the bank read as empty. The manifest is committed and
+        # says the same thing the file does: there is a finished MP4, it passed
+        # QC, and here is the URL Meta will fetch it from.
         rendered = ((C.OUTPUT / f"{sid}.mp4").exists()
-                    or (C.OUTPUT / sid / f"{sid}.mp4").exists())
+                    or (C.OUTPUT / sid / f"{sid}.mp4").exists()
+                    or sid in _load(RELEASE, {}))
 
         # The six earliest posts went out before the API path and carry no
         # media_id. They are still posted; absence of an id is not absence of
@@ -214,6 +223,52 @@ def bank(q=None):
     """Reels that may post themselves, oldest first."""
     q = q or _load(QUEUE, {})
     return sorted([s for s, r in q.items() if r.get("state") in ("ready", "approved")])
+
+
+def cloud_bank(q=None):
+    """The bank an unattended runner may post from. Narrower than bank().
+
+    Two filters, and the first is a standing instruction made structural:
+
+    1. why_park() is RE-RUN against the script, not read off the queue state.
+       Excluding state 'parked' is not enough — an approved reel's state is
+       'approved', so 29-virya would sail through. Re-running the predicate
+       means a decision file arriving in the cloud later cannot widen what the
+       cloud will post. "Never post it unattended, I will always approve
+       first" stops being a procedure and becomes a thing the runner has no
+       path to do.
+    2. It must be staged. No manifest row, no URL, nothing to hand Meta.
+    """
+    q = q or _load(QUEUE, {})
+    man = _load(RELEASE, {})
+    out = []
+    for sid in bank(q):
+        f = SCRIPTS / f"{sid}.json"
+        if not f.exists() or why_park(json.loads(f.read_text())):
+            continue
+        if sid in man:
+            out.append(sid)
+    return out
+
+
+def _live_gap():
+    """Hours since the newest post ON THE ACCOUNT. -> (hours, note).
+
+    The ledger is not a shared clock. The Mac writes an uncommitted
+    published.json; the cloud reads the committed one. Both fire at 21:00 IST,
+    neither sees the other's write, and both conclude the 40-hour floor has
+    passed — two reels in one night. The account is the only state both can
+    see, so the floor is checked against it.
+    """
+    try:
+        tok, uid = T.current()
+        when, link = ig.latest_post(tok, uid)
+    except Exception as e:
+        return None, f"{type(e).__name__}: {e}"
+    if when is None:
+        return 1e9, "account has no posts"
+    hrs = (dt.datetime.now(dt.timezone.utc) - when).total_seconds() / 3600
+    return hrs, f"{hrs:.0f}h ago, {link}"
 
 
 def _in_window(now):
@@ -336,11 +391,16 @@ def _why(r):
     return ((loud or lines or ["no output"])[-1])[:300]
 
 
-def post(force=False, dry=False, only=None):
-    """The scheduled job. `only` is the board's Post now: one named reel, now."""
+def post(force=False, dry=False, only=None, cloud=False):
+    """The scheduled job. `only` is the board's Post now: one named reel, now.
+
+    cloud=True is the GitHub Actions path: no output/ on the runner, a bank
+    narrowed to clean staged reels, and the posting floor checked against the
+    account rather than a ledger the two schedulers do not share.
+    """
     now = dt.datetime.now(IST)
     q = sync()
-    ready = bank(q)
+    ready = cloud_bank(q) if cloud else bank(q)
 
     if only:
         if only not in ready:
@@ -348,7 +408,7 @@ def post(force=False, dry=False, only=None):
             _log(action="post", result="refused", id=only,
                  reason=f"state is '{state}'; only ready/approved reels post")
             print(f"  refused: {only} is '{state}'")
-            return
+            return "refused"
         force, ready = True, [only]       # Post now means this one, now
 
     if not force and not _in_window(now):
@@ -356,39 +416,74 @@ def post(force=False, dry=False, only=None):
              reason=f"ran at {now:%H:%M} IST, window is "
                     f"{WINDOW[0][0]:02d}:{WINDOW[0][1]:02d}-{WINDOW[1][0]:02d}:{WINDOW[1][1]:02d}")
         print(f"  missed: {now:%H:%M} IST is outside the posting window")
-        return
+        return "missed"
 
     gap = _hours_since_last_post()
+    # Fold in what the account itself says. min() is the conservative fold: if
+    # EITHER the ledger or Instagram has seen a recent post, stand down. The
+    # two schedulers run a week in parallel and cannot see each other's
+    # ledger, so this is the only thing standing between them and a double
+    # post on the same night.
+    if not force:
+        live, note = _live_gap()
+        if live is None:
+            # The cloud is the backup and a skipped cloud post costs a day, so
+            # it refuses rather than guess. The Mac is the primary, has always
+            # run off its own ledger, and keeps doing so with a warning.
+            if cloud:
+                _log(action="post", result="skipped", where="cloud",
+                     reason=f"cannot read the account to check the floor — {note}")
+                print(f"  skipped: cannot verify last post — {note}")
+                return "blocked"
+            print(f"  !! could not check the account ({note}); using the local ledger")
+        else:
+            if live < gap:
+                print(f"  account says the last post was {live:.0f}h ago "
+                      f"(ledger said {gap:.0f}h)")
+            gap = min(gap, live)
+
     if not force and gap < MIN_HOURS_BETWEEN:
-        _log(action="post", result="skipped",
+        _log(action="post", result="skipped", **({"where": "cloud"} if cloud else {}),
              reason=f"only {gap:.0f}h since the last post, floor is {MIN_HOURS_BETWEEN}h")
         print(f"  skipped: last post was {gap:.0f}h ago")
-        return
+        return "skipped"
 
     if not ready:
         parked = [s for s, r in q.items() if r.get("state") == "parked"]
+        if cloud:
+            held = [s for s in bank(q) if s not in cloud_bank(q)]
+            _log(action="post", result="empty", where="cloud",
+                 reason=f"nothing clean and staged; {len(held)} held for the Mac")
+            print(f"  nothing the cloud may post. {len(held)} held for the Mac: "
+                  f"{', '.join(held) or '—'}")
+            return "empty"
         _log(action="post", result="empty",
              reason=f"nothing ready; {len(parked)} parked awaiting approval")
         print(f"  nothing to post. {len(parked)} parked: {', '.join(parked) or '—'}")
-        return
+        return "empty"
 
     sid = ready[0]
     if dry:
         print(f"  would post {sid}")
-        return
+        return "dry"
     # by_hand on the ledger row: a forced post breaks the every-other-day
     # rhythm, and six months from now the gap in the cadence needs an answer.
     mark = {"by_hand": True} if force else {}
-    print(f"  posting {sid}{' (by hand)' if force else ''}")
-    r = subprocess.run([sys.executable, "publish.py", sid],
-                       cwd=str(C.ROOT), capture_output=True, text=True)
+    if cloud:
+        mark["where"] = "cloud"
+    cmd = [sys.executable, "publish.py", sid]
+    if cloud:
+        cmd.append("--source=release")
+    print(f"  posting {sid}{' (by hand)' if force else ''}{' from the release' if cloud else ''}")
+    r = subprocess.run(cmd, cwd=str(C.ROOT), capture_output=True, text=True)
     sys.stdout.write(r.stdout[-1200:])
     if r.returncode != 0:
         _log(action="post", result="failed", id=sid, reason=_why(r), **mark)
         print(f"  FAILED {sid}")
-        return
+        return "failed"
     _log(action="post", result="posted", id=sid, **mark)
     sync()
+    return "posted"
 
 
 # ------------------------------------------------------- token watchdog
@@ -499,6 +594,84 @@ def token_watch(force=False):
     return st
 
 
+# -------------------------------------------------- staging for the cloud
+# A cloud runner has no output/ — that directory is gitignored and the render
+# never leaves this Mac. What it does have is the release the MP4 is already
+# hosted on, because Meta will not accept an upload and insists on a URL. So
+# "rendered" has to mean something a runner can check, and that is this
+# manifest: committed, so the cloud reads it from the checkout, and written
+# here, where the file and the QC tooling actually exist.
+
+RELEASE = C.ASSETS / "release.json"
+
+
+def stage(only=None, requeue=False):
+    """Pre-upload banked reels to the release and record them. -> the manifest.
+
+    Only CLEAN reels are staged — anything why_park() flags is skipped even
+    when it has been approved. Two reasons, and the second is the real one:
+    the cloud may not post them anyway (Gap 2), and staging would put the MP4
+    at a public URL before a human had cleared it. 29-virya is approved and
+    still not staged, by design; it posts from this Mac.
+
+    QC runs here and the verdict is recorded, because the runner cannot run it
+    — ffprobe needs the file. A reel that fails QC is never staged, so the
+    cloud cannot reach one.
+    """
+    from pipeline.qc import qc
+    q = sync()
+    man = _load(RELEASE, {})
+    have = host.release_assets()
+    ids = [only] if only else bank(q)
+    for sid in ids:
+        spec_path = SCRIPTS / f"{sid}.json"
+        if not spec_path.exists():
+            print(f"  {sid}: no script")
+            continue
+        spec = json.loads(spec_path.read_text())
+        reason = why_park(spec)
+        if reason:
+            print(f"  {sid}: not staged — {reason}")
+            continue
+        if sid in man and not requeue and f"{sid}.mp4" in have:
+            continue
+        mp4 = video_path(sid)
+        if not mp4:
+            print(f"  {sid}: no local mp4 to stage")
+            continue
+        dur, mb, fails = qc(mp4)
+        if fails:
+            print(f"  {sid}: FAILS QC, not staged — {'; '.join(fails)}")
+            man.pop(sid, None)
+            continue
+        url = host.github_release(mp4)
+        man[sid] = {"url": url, "asset": mp4.name, "mb": round(mb, 1),
+                    "seconds": round(dur, 1), "qc": "pass",
+                    "staged_at": dt.datetime.now(dt.timezone.utc).isoformat()}
+        print(f"  {sid}: staged  {dur:.1f}s  {mb:.1f}MB")
+    _save(RELEASE, man)
+    return man
+
+
+def unpinned_ids():
+    """-> [sid] posted but with no pin recorded, oldest first.
+
+    Only posts we can actually link to. The six pre-API ones have no permalink
+    and no media id, so listing them forever helps nobody. Shared by the board
+    and by the cloud's pin reminder, so the two cannot disagree.
+    """
+    pub = _load(PUBLISHED, {})
+    rows = [(v.get("at", ""), s) for s, v in pub.items()
+            if v.get("permalink") and not v.get("pinned")]
+    return [s for _, s in sorted(rows)]
+
+
+def staged(sid=None):
+    """-> the manifest, or one row. The cloud's only view of 'rendered'."""
+    man = _load(RELEASE, {})
+    return man.get(sid) if sid else man
+
+
 # ---------------------------------------------------------------- the board
 
 def _perf():
@@ -521,8 +694,7 @@ def board_html():
     posted = [s for s, r in q.items() if r.get("state") == "posted"]
     # Only posts we can actually link to. The six pre-API ones have no
     # permalink and no media id, so listing them forever helps nobody.
-    unpinned = [s for s in posted
-                if pub.get(s, {}).get("permalink") and not pub[s].get("pinned")]
+    unpinned = [s for s in unpinned_ids() if s in q]
     gap = _hours_since_last_post()
     due = max(0, MIN_HOURS_BETWEEN - gap)
     busy_id = _INFLIGHT["id"]
@@ -945,10 +1117,18 @@ if __name__ == "__main__":
     p = sub.add_parser("post"); p.add_argument("--force", action="store_true")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--id", help="post this one now, ignoring window and floor")
+    p.add_argument("--cloud", action="store_true",
+                   help="the GitHub Actions path: clean staged reels only, no "
+                        "output/, floor checked against the account")
     sub.add_parser("queue")
+    sg = sub.add_parser("stage")
+    sg.add_argument("--id", help="stage just this one")
+    sg.add_argument("--requeue", action="store_true",
+                    help="re-upload and re-QC even what is already staged")
     tk = sub.add_parser("token")
     tk.add_argument("--refresh", action="store_true",
                     help="refresh now, whatever the expiry says")
+    pn = sub.add_parser("pinned"); pn.add_argument("id")
     sub.add_parser("install")
     sub.add_parser("uninstall")
     for name in ("park", "approve", "deny"):
@@ -964,7 +1144,14 @@ if __name__ == "__main__":
     elif a.cmd == "uninstall":
         install(remove=True)
     elif a.cmd == "post":
-        post(force=a.force, dry=a.dry_run, only=a.id)
+        result = post(force=a.force, dry=a.dry_run, only=a.id, cloud=a.cloud)
+        # A failed publish must not look like a quiet evening. Actions reads
+        # the exit code and nothing else.
+        if result in ("failed", "blocked"):
+            sys.exit(1)
+    elif a.cmd == "stage":
+        man = stage(only=a.id, requeue=a.requeue)
+        print(f"  {len(man)} reel(s) staged for the cloud")
     elif a.cmd == "token":
         st = token_watch(force=a.refresh)
         print(f"  {'%.1f days left' % st['days'] if st['ok'] else st['note']}")
@@ -972,6 +1159,9 @@ if __name__ == "__main__":
         for sid, r in sorted(sync().items()):
             flag = f"  <- {r['reason']}" if r.get("reason") and r["state"] == "parked" else ""
             print(f"  {r['state']:<9} {sid:<18} {r.get('theme',''):<22}{flag}")
+    elif a.cmd == "pinned":
+        mark_pinned(a.id)
+        print(f"  {a.id} marked pinned; {len(unpinned_ids())} still unpinned")
     elif a.cmd == "park":
         set_state(a.id, "parked", a.reason)
     elif a.cmd == "approve":
