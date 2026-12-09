@@ -52,7 +52,7 @@
   "permalink": "https://www.instagram.com/reel/DdejWt9Al7c/",
   "comment_id": "18102451817359869",
   "at": "2026-09-19T17:32:12.209181+00:00",
-  "pinned": false,
+  "pinned": true,
   "how": "publish.py"
  },
  "13-ganeshotsav": {
@@ -60,7 +60,7 @@
   "permalink": "https://www.instagram.com/reel/Ddgw-eCAQb8/",
   "comment_id": "18114146941955362",
   "at": "2026-09-20T14:09:51.051824+00:00",
-  "pinned": false,
+  "pinned": true,
   "how": "publish.py"
  },
  "07-cheers": {
@@ -68,7 +68,7 @@
   "permalink": "https://www.instagram.com/reel/DdzLn4mEzJs/",
   "comment_id": "18109262993169898",
   "at": "2026-09-27T17:48:44.835755+00:00",
-  "pinned": false,
+  "pinned": true,
   "how": "publish.py"
  },
  "11-terahvin": {
@@ -76,7 +76,7 @@
   "permalink": "https://www.instagram.com/reel/DeAABk0jYPy/",
   "comment_id": "17960267487216012",
   "at": "2026-10-02T17:17:29.992971+00:00",
-  "pinned": false,
+  "pinned": true,
   "how": "publish.py"
  },
  "10-zip": {
@@ -84,7 +84,7 @@
   "permalink": "https://www.instagram.com/reel/DeCkXRVjqtK/",
   "comment_id": "17961949038197263",
   "at": "2026-10-03T17:13:36.441313+00:00",
-  "pinned": false,
+  "pinned": true,
   "how": "publish.py"
  },
  "15-vaigyanik-vajah": {
@@ -92,7 +92,7 @@
   "permalink": "https://www.instagram.com/reel/DeR5GutknJN/",
   "comment_id": "18119464561987738",
   "at": "2026-10-09T16:03:26.140423+00:00",
-  "pinned": false,
+  "pinned": true,
   "how": "publish.py"
  },
  "08-dolby": {
@@ -100,7 +100,7 @@
   "permalink": "https://www.instagram.com/reel/DfKlCgmDdar/",
   "comment_id": "18079164449742830",
   "at": "2026-10-31T16:24:48.026982+00:00",
-  "pinned": false,
+  "pinned": true,
   "how": "publish.py"
  },
  "16-bata": {
@@ -108,7 +108,7 @@
   "permalink": "https://www.instagram.com/reel/DfPoHZzm_3d/",
   "comment_id": "18083837132727159",
   "at": "2026-11-02T15:27:55.782718+00:00",
-  "pinned": false,
+  "pinned": true,
   "how": "publish.py"
  },
  "18-thali": {
@@ -116,7 +116,7 @@
   "permalink": "https://www.instagram.com/reel/DfcuL5HEmD0/",
   "comment_id": "18102254510411695",
   "at": "2026-11-07T17:30:55.139903+00:00",
-  "pinned": false,
+  "pinned": true,
   "how": "publish.py"
  },
  "19-pav": {
@@ -124,7 +124,7 @@
   "permalink": "https://www.instagram.com/reel/Dfr2aXUCBcG/",
   "comment_id": "18158061823523283",
   "at": "2026-11-13T14:31:33.430296+00:00",
-  "pinned": false,
+  "pinned": true,
   "how": "publish.py"
  },
  "billi-record": {
@@ -140,7 +140,7 @@
   "permalink": "https://www.instagram.com/reel/DgIb_QagUmC/",
   "comment_id": "17907285228670822",
   "at": "2026-11-24T16:58:39.471602+00:00",
-  "pinned": false,
+  "pinned": true,
   "how": "publish.py"
  },
  "24-beta-beti": {
@@ -148,7 +148,31 @@
   "permalink": "https://www.instagram.com/reel/DgQTx6Fp4q-/",
   "comment_id": "18135063649703697",
   "at": "2026-11-27T18:20:50.649554+00:00",
-  "pinned": false,
+  "pinned": true,
+  "how": "publish.py"
+ },
+ "22-idli": {
+  "media_id": "18102111344388108",
+  "permalink": "https://www.instagram.com/reel/DgjXmcjQJPD/",
+  "comment_id": "18002164365013679",
+  "at": "2026-12-05T03:59:45.841877+00:00",
+  "pinned": true,
+  "how": "publish.py"
+ },
+ "25-amsterdam": {
+  "media_id": "18120390182015286",
+  "permalink": "https://www.instagram.com/reel/DgnYBPjiHv6/",
+  "comment_id": "18653219761007051",
+  "at": "2026-12-06T17:20:50.319193+00:00",
+  "pinned": true,
+  "how": "publish.py"
+ },
+ "17-mirch": {
+  "media_id": "18116936162136277",
+  "permalink": "https://www.instagram.com/reel/DgsVGswu48l/",
+  "comment_id": "18119856026613700",
+  "at": "2026-12-08T15:31:07.965283+00:00",
+  "pinned": true,
   "how": "publish.py"
  }
 }
