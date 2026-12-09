@@ -721,7 +721,12 @@ def board_html():
     posted = [s for s, r in q.items() if r.get("state") == "posted"]
     # Only posts we can actually link to. The six pre-API ones have no
     # permalink and no media id, so listing them forever helps nobody.
-    unpinned = [s for s in unpinned_ids() if s in q]
+    # NOT filtered to queue members. The queue holds reels from the scripts
+    # folder; a published CARD is not in it, so billi-record — posted 17 Nov,
+    # never pinned — was being hidden by the very list meant to surface it.
+    # Pinning is a hard QC requirement and this list is now the only channel
+    # that reports it, so it shows everything with a permalink and no pin.
+    unpinned = unpinned_ids()
     gap = _hours_since_last_post()
     due = max(0, MIN_HOURS_BETWEEN - gap)
     busy_id = _INFLIGHT["id"]
@@ -781,8 +786,9 @@ def board_html():
         if not unpinned:
             return "<p class=muted>All pinned.</p>"
         out = []
+        merged = all_published()
         for s in sorted(unpinned):
-            link = pub[s]["permalink"]
+            link = merged[s]["permalink"]
             out.append(
                 "<div class=card><div><b>" + s + "</b> "
                 "<a href='" + link + "' target=_blank>open on Instagram</a></div>"
