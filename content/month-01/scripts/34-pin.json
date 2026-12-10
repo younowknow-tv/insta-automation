@@ -1,0 +1,105 @@
+{
+ "id": "34-pin",
+ "theme": "things-we-use",
+ "title_hi": "पिन कोड — वो छह अंक जो पता हैं",
+ "title_en": "India's PIN code: six digits that are themselves an address, and a ninth zone that is not a place",
+ "hook_archetype": "question",
+ "duration_target": 85,
+ "beats": [
+  {
+   "n": "hook",
+   "t": 0,
+   "line": "हर पते के आख़िर में छह अंक लिखते हैं। पिन कोड। वो छह अंक रैंडम नहीं हैं। उनमें से हर एक कुछ बताता है — और आख़िरी ज़ोन कोई जगह ही नहीं है।",
+   "mode": "MODERN",
+   "query": null,
+   "onscreen": null,
+   "note": "Question archetype. The 'ninth zone is not a place' tease is the payoff flagged early, but not explained until the last beat.",
+   "kind": "auto",
+   "shots": 2,
+   "queries": [
+    {"q": "handwriting address on envelope close up", "kind": "video", "must": "envelope"},
+    {"q": "red post box on street", "kind": "video", "must": "box"}
+   ]
+  },
+  {
+   "n": "tension",
+   "t": 9,
+   "line": "इससे पहले चिट्ठी जगह के नाम से छँटती थी। और नाम भरोसे का सहारा नहीं थे। रामपुर नाम के गाँव देश में दर्जनों हैं। लिखावट अलग, भाषा अलग, लिपि अलग। एक ही पते के कई मतलब निकल सकते थे।",
+   "mode": "MODERN",
+   "query": null,
+   "onscreen": null,
+   "note": "The problem statement. No figure is given for how many Rampurs exist — none was sourced. 'दर्जनों' is a hedge, not a count.",
+   "kind": "auto",
+   "shots": 3,
+   "queries": [
+    {"q": "pile of letters envelopes stack", "kind": "video", "must": "letter"},
+    {"q": "hands sorting papers documents", "kind": "video", "must": "sorting"},
+    {"q": "busy indian city street signboards", "kind": "video", "must": "street"}
+   ]
+  },
+  {
+   "n": "journey",
+   "t": 28,
+   "line": "पंद्रह अगस्त उन्नीस सौ बहत्तर। डाक विभाग ने एक नंबर सिस्टम शुरू किया। श्रेय दिया जाता है श्रीराम भीकाजी वेलणकर को — संचार मंत्रालय के अतिरिक्त सचिव। भाषा का झगड़ा ख़त्म। अंक हर लिपि में एक जैसे हैं।",
+   "mode": "MODERN",
+   "query": null,
+   "onscreen": ["15 अगस्त 1972"],
+   "note": "Attribution is hedged with 'श्रेय दिया जाता है' deliberately — see avoid. The real insight is the one that needs no source: digits are script-independent, which is the whole point in a country with many scripts.",
+   "kind": "auto",
+   "shots": 3,
+   "queries": [
+    {"q": "vintage post office building", "kind": "photo", "must": "post"},
+    {"q": "old typewriter keys close up", "kind": "video", "must": "typewriter"},
+    {"q": "rubber stamp on paper document", "kind": "video", "must": "stamp"}
+   ]
+  },
+  {
+   "n": "turn",
+   "t": 48,
+   "line": "अब अंक पढ़िए। पहला अंक ज़ोन। दूसरा उप-ज़ोन। तीसरा मिलकर छँटाई ज़िला बताता है। और आख़िरी तीन — वो डाकघर जहाँ से चिट्ठी आपके हाथ तक आती है। यानी पिन कोड पते का छोटा रूप नहीं है। वो ख़ुद रास्ता है।",
+   "mode": "MODERN",
+   "query": null,
+   "onscreen": ["1 — ज़ोन", "2 — उप-ज़ोन", "3 — छँटाई ज़िला", "4·5·6 — डाकघर"],
+   "note": "The onscreen breakdown carries this beat; the narration should not race the text. Four cues over ~20s.",
+   "kind": "auto",
+   "shots": 3,
+   "queries": [
+    {"q": "parcels on conveyor belt sorting facility", "kind": "video", "must": "conveyor"},
+    {"q": "numbers on screen data close up", "kind": "video", "must": "numbers"},
+    {"q": "postman delivering mail bicycle", "kind": "video", "must": "mail"}
+   ]
+  },
+  {
+   "n": "payoff",
+   "t": 70,
+   "line": "और ज़ोन कुल नौ हैं। आठ देश के इलाक़े। नौवाँ किसी इलाक़े का नहीं — वो सेना की डाक के लिए है। एक ऐसा पिन कोड जो नक़्शे पर कहीं नहीं है, क्योंकि उसे जगह नहीं, आदमी तक पहुँचना है।",
+   "mode": "MODERN",
+   "query": null,
+   "onscreen": ["8 + 1"],
+   "note": "The payoff. Kept to logistics — a number that routes to a person rather than a place. No nationalism, no units, no locations named.",
+   "kind": "auto",
+   "shots": 2,
+   "queries": [
+    {"q": "letter envelope handed over close up", "kind": "video", "must": "envelope"},
+    {"q": "remote mountain road india", "kind": "video", "must": "mountain"}
+   ]
+  },
+  {
+   "n": "tag",
+   "t": 88,
+   "line": "हर चीज़ की एक कहानी है।",
+   "mode": "FIXED",
+   "query": null,
+   "onscreen": null,
+   "note": "The one recording, reused.",
+   "kind": null,
+   "shots": null,
+   "queries": []
+  }
+ ],
+ "caption": "पिन कोड के छह अंक पता लिखने का छोटा तरीक़ा नहीं हैं — वो ख़ुद छँटाई का रास्ता हैं। पहला अंक ज़ोन, दूसरा उप-ज़ोन, तीसरा मिलकर छँटाई ज़िला, और आख़िरी तीन वो डाकघर जो चिट्ठी आपके हाथ तक लाता है। सिस्टम 15 अगस्त 1972 को शुरू हुआ, और इसका श्रेय श्रीराम भीकाजी वेलणकर को दिया जाता है। सबसे दिलचस्प बात — ज़ोन नौ हैं, आठ इलाक़ों के और एक सेना की डाक का, जो नक़्शे पर कहीं नहीं है।",
+ "hashtags": ["#जानकारी", "#पिनकोड", "#डाक", "#हरचीज़कीएककहानीहै"],
+ "pinned_comment": "स्रोत: Postal Index Number — भारत में पिन सिस्टम 15 अगस्त 1972 को लागू हुआ; श्रेय श्रीराम भीकाजी वेलणकर (संचार मंत्रालय में अतिरिक्त सचिव) को दिया जाता है · अंकों का ढाँचा: पहला अंक ज़ोन, दूसरा उप-ज़ोन, पहले तीन मिलकर छँटाई ज़िला, आख़िरी तीन डिलीवरी डाकघर · ज़ोन कुल नौ — आठ भौगोलिक और एक कार्यात्मक (सेना की डाक) · https://en.wikipedia.org/wiki/Postal_Index_Number\n\nनोट: वेलणकर को श्रेय देने वाला कोई प्राथमिक भारतीय डाक दस्तावेज़ हमें नहीं मिला, इसलिए रील 'श्रेय दिया जाता है' कहती है, 'उन्होंने बनाया' नहीं।",
+ "avoid": "Do NOT state flatly that Velankar invented or designed the PIN system — the attribution is widely repeated and is on Wikipedia, but no primary India Post document was located, so the narration must keep 'श्रेय दिया जाता है'. Do NOT give a number for how many villages share a name; no figure was sourced. Do NOT name any military unit, formation, location or operation in the payoff — the ninth zone is a routing fact and nothing more; keep it to logistics and well away from anything that reads as flag-waving. Do NOT claim the PIN encodes a street or a house. Do NOT show a real person's full address on screen.",
+ "hook_text": ["पिन कोड के छह अंक", "क्या बताते हैं?"]
+}

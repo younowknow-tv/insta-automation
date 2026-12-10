@@ -1,0 +1,105 @@
+{
+ "id": "36-shatranj",
+ "theme": "things-we-use",
+ "title_hi": "शतरंज की रानी — जो शुरू में रानी ही नहीं थी",
+ "title_en": "Chess's most powerful piece began as a minister who moved one square, and became the queen only in 15th-century Europe",
+ "hook_archetype": "delayed_reveal",
+ "duration_target": 85,
+ "beats": [
+  {
+   "n": "hook",
+   "t": 0,
+   "line": "शतरंज में सबसे ताक़तवर मोहरा रानी है। जितनी दूर चाहे, जिस दिशा में चाहे। पर जिस खेल से शतरंज बना, उसमें ये मोहरा एक ख़ाना चलता था। और वो रानी नहीं था।",
+   "mode": "MODERN",
+   "query": null,
+   "onscreen": null,
+   "note": "Delayed reveal. The hook deliberately does not say 'chess came from India' — that is setup in beat two, not the payoff. See avoid.",
+   "kind": "auto",
+   "shots": 2,
+   "queries": [
+    {"q": "chess board pieces close up", "kind": "video", "must": "chess"},
+    {"q": "hand moving chess piece", "kind": "video", "must": "chess"}
+   ]
+  },
+  {
+   "n": "tension",
+   "t": 9,
+   "line": "शतरंज की जड़ चतुरंग में मानी जाती है — उत्तर भारत का खेल, छठी-सातवीं सदी के आसपास। नाम का मतलब चार अंग — पैदल, हाथी, घोड़े, रथ। यानी बिसात पर सेना थी, और हर मोहरा सेना का एक हिस्सा।",
+   "mode": "ANCIENT",
+   "query": null,
+   "onscreen": ["चतुरंग = चार अंग"],
+   "note": "'मानी जाती है' is deliberate. Chaturanga's rules are reconstructed from shatranj, so nothing about its play is asserted as documented.",
+   "kind": "auto",
+   "shots": 3,
+   "queries": [
+    {"q": "chaturanga", "kind": "commons", "must": "chaturanga"},
+    {"q": "indian miniature painting court scene", "kind": "commons", "must": "painting"},
+    {"q": "old manuscript page sanskrit", "kind": "commons", "must": "manuscript"}
+   ]
+  },
+  {
+   "n": "journey",
+   "t": 28,
+   "line": "खेल फ़ारस पहुँचा और नाम बदला — चतरंग, फिर अरबी में शतरंज। खेल ख़त्म होने का ऐलान भी फ़ारसी से आया। शाह मात — बादशाह बेबस। अंग्रेज़ी का चेकमेट उसी से बना।",
+   "mode": "ANCIENT",
+   "query": null,
+   "onscreen": ["शाह मात → checkmate"],
+   "note": "The etymological chain is the firmest thing in the reel and the strongest beat. 'बेबस' follows the usual gloss; alternatives exist, so no single translation is claimed as the correct one.",
+   "kind": "auto",
+   "shots": 3,
+   "queries": [
+    {"q": "persian illuminated manuscript", "kind": "commons", "must": "persian"},
+    {"q": "antique arabic calligraphy page", "kind": "commons", "must": "calligraphy"},
+    {"q": "old chess set wooden pieces", "kind": "video", "must": "chess"}
+   ]
+  },
+  {
+   "n": "turn",
+   "t": 48,
+   "line": "और वो मोहरा? फ़ारसी शतरंज में वो था फ़र्ज़ीन — बादशाह का सलाहकार, मंत्री। चाल एक तिरछा ख़ाना। बस। यूरोप पहुँचकर वो फ़र्स बना, और फिर किसी मौक़े पर मंत्री की जगह रानी बैठ गई।",
+   "mode": "ANCIENT",
+   "query": null,
+   "onscreen": ["फ़र्ज़ीन → fers → queen"],
+   "note": "The weak-minister fact is well documented (ferz moves one square diagonally). The reel does not date the renaming, because the sources found do not agree on when the name changed.",
+   "kind": "auto",
+   "shots": 3,
+   "queries": [
+    {"q": "medieval european manuscript illustration", "kind": "commons", "must": "manuscript"},
+    {"q": "chess piece queen close up", "kind": "video", "must": "chess"},
+    {"q": "carved stone figure close up", "kind": "video", "must": "carved"}
+   ]
+  },
+  {
+   "n": "payoff",
+   "t": 68,
+   "line": "ताक़त पंद्रहवीं सदी के आख़िर में मिली, दक्षिण यूरोप में। एक ख़ाने वाला मंत्री अचानक पूरी बिसात पर चलने लगा। नए खेल को तब नाम मिला था — पागल रानी वाला शतरंज। जो चाल आज सबसे आम लगती है, वो शुरू में बहुत ज़्यादा लगी थी।",
+   "mode": "ANCIENT",
+   "query": null,
+   "onscreen": ["~1475–1495"],
+   "note": "Payoff is the inversion: today's normal was once an excess. 'Mad queen chess' (scacchi de la donna / alla rabiosa) is the period nickname and carries the beat.",
+   "kind": "auto",
+   "shots": 2,
+   "queries": [
+    {"q": "chess queen piece dramatic lighting", "kind": "video", "must": "chess"},
+    {"q": "renaissance painting portrait", "kind": "commons", "must": "painting"}
+   ]
+  },
+  {
+   "n": "tag",
+   "t": 88,
+   "line": "हर चीज़ की एक कहानी है।",
+   "mode": "FIXED",
+   "query": null,
+   "onscreen": null,
+   "note": "The one recording, reused.",
+   "kind": null,
+   "shots": null,
+   "queries": []
+  }
+ ],
+ "caption": "शतरंज का सबसे ताक़तवर मोहरा शुरू से रानी नहीं था। फ़ारसी शतरंज में वो फ़र्ज़ीन था — बादशाह का मंत्री, जो सिर्फ़ एक तिरछा ख़ाना चलता था। यूरोप में वो फ़र्स बना, फिर रानी, और पूरी बिसात पर चलने की ताक़त उसे पंद्रहवीं सदी के आख़िर में मिली — नए खेल को तब 'पागल रानी वाला शतरंज' कहा गया। खेल की जड़ चतुरंग में मानी जाती है, जिसका मतलब है चार अंग: पैदल, हाथी, घोड़े, रथ। और 'checkmate' फ़ारसी 'शाह मात' से आया।",
+ "hashtags": ["#जानकारी", "#शतरंज", "#शब्द", "#हरचीज़कीएककहानीहै"],
+ "pinned_comment": "स्रोत: चतुरंग को शतरंज का पूर्वज माना जाता है — उत्तर भारत, लगभग छठी-सातवीं सदी; नाम का अर्थ 'चार अंग' (पैदल, हाथी, घोड़े, रथ) · फ़ारसी चतरंग → अरबी शतरंज · checkmate < फ़ारसी 'शाह मात' · फ़ारसी शतरंज का फ़र्ज़ (फ़र्ज़ीन) बादशाह का सलाहकार था और एक तिरछा ख़ाना चलता था: https://en.wikipedia.org/wiki/Ferz · यूरोप में यही मोहरा रानी बना और आज की चाल उसे पंद्रहवीं सदी के आख़िर (लगभग 1475–1495) में दक्षिण यूरोप में मिली; उस दौर के नए खेल को 'mad queen chess' कहा गया: https://en.wikipedia.org/wiki/Queen_(chess) · https://en.wikipedia.org/wiki/Shatranj\n\nनोट: चतुरंग के नियम ज़्यादातर शतरंज से पीछे की ओर जोड़कर निकाले गए हैं, इसलिए रील उसकी चालों के बारे में कोई दावा नहीं करती।\n\nB-roll: Pexels · Pixabay",
+ "avoid": "Do NOT frame this as 'India invented chess'. The origin is setup, not payoff, and the register must stay away from pride — reel 15 was suppressed for taking a posture and 27-haftaa deliberately refuses to say who taught whom. Same rule here: no claim about India teaching anyone, no superiority, nothing nationalism-adjacent. Do NOT describe how pieces moved in chaturanga as documented fact; its rules are reconstructed from shatranj. Do NOT date the minister-to-queen renaming — sources found do not agree. Do NOT assert that powerful European queens such as Isabella of Castile CAUSED the rule change; it is a suggested correlation and is left out of the narration entirely. Do NOT cite the Cox-Forbes theory or any pre-6th-century date: long debunked. Do NOT claim 'shah mat' literally means 'the king is dead' — the usual gloss is helpless or defeated.",
+ "hook_text": ["शतरंज की रानी पहले", "रानी नहीं थी"]
+}

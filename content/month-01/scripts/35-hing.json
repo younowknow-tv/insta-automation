@@ -1,0 +1,105 @@
+{
+ "id": "35-hing",
+ "theme": "kitchen-history",
+ "title_hi": "हींग — जो हर रसोई में है, खेत में कहीं नहीं थी",
+ "title_en": "India is the world's biggest consumer of asafoetida and grew none of it until 2020",
+ "hook_archetype": "delayed_reveal",
+ "duration_target": 85,
+ "beats": [
+  {
+   "n": "hook",
+   "t": 0,
+   "line": "दाल में हींग का छौंक। हर रसोई में एक डिब्बी। भारत दुनिया में हींग का सबसे बड़ा ख़रीदार है। और दो हज़ार बीस तक इस देश में इसकी खेती कहीं नहीं होती थी।",
+   "mode": "MODERN",
+   "query": null,
+   "onscreen": null,
+   "note": "Delayed reveal: the gap between how Indian hing feels and where it comes from is stated in the hook, but the reason lands in the turn.",
+   "kind": "auto",
+   "shots": 2,
+   "queries": [
+    {"q": "tempering spices in hot oil pan", "kind": "video", "must": "spice"},
+    {"q": "small spice containers kitchen shelf", "kind": "video", "must": "spice"}
+   ]
+  },
+  {
+   "n": "tension",
+   "t": 10,
+   "line": "हींग किसी पेड़ का फल नहीं है, बीज नहीं है, पत्ता नहीं है। वो गोंद है — फ़ेरुला नाम के पौधे की जड़ से निकला रस, जो सूखकर सख़्त हो जाता है। और वो पौधा ठंडे, सूखे, ऊँचे रेगिस्तानों में उगता है।",
+   "mode": "ANCIENT",
+   "query": null,
+   "onscreen": ["Ferula"],
+   "note": "ANCIENT mode: stock video for the Ferula plant and raw resin does not exist — scout.py returned nothing for 'asafoetida' on video. Commons has both the plant and resin.",
+   "kind": "auto",
+   "shots": 3,
+   "queries": [
+    {"q": "Ferula assa-foetida plant", "kind": "commons", "must": "foetida"},
+    {"q": "Asafoetida resin", "kind": "commons", "must": "asafoetida"},
+    {"q": "dry cold desert landscape high altitude", "kind": "video", "must": "desert"}
+   ]
+  },
+  {
+   "n": "journey",
+   "t": 30,
+   "line": "ऐसी ज़मीन भारत के पास बहुत कम है। तो हींग बाहर से आती रही — अफ़ग़ानिस्तान, ईरान, उज़्बेकिस्तान से। हर साल सैकड़ों टन कच्ची हींग, करोड़ों की। आँकड़े स्रोत के हिसाब से बदलते हैं, पर दिशा एक ही है — पूरी ज़रूरत आयात से।",
+   "mode": "MODERN",
+   "query": null,
+   "onscreen": null,
+   "note": "Figures deliberately vague in the narration — see avoid. CSIR's ~1,200 tonnes/~$100m and later reports' ~1,540 tonnes/~Rs 942 crore disagree, so the reel says 'hundreds of tonnes' and the pin carries both.",
+   "kind": "auto",
+   "shots": 3,
+   "queries": [
+    {"q": "cargo sacks in warehouse", "kind": "video", "must": "warehouse"},
+    {"q": "spice market sacks bulk", "kind": "video", "must": "market"},
+    {"q": "mountain trade route caravan road", "kind": "video", "must": "mountain"}
+   ]
+  },
+  {
+   "n": "turn",
+   "t": 50,
+   "line": "फिर पालमपुर की सीएसआईआर प्रयोगशाला ने बीज मंगवाए और पौधे तैयार किए। पंद्रह अक्टूबर दो हज़ार बीस को हिमाचल की लाहौल घाटी में, क्वारिंग गाँव के एक खेत में पहला पौधा लगाया गया। देश में हींग की पहली खेती।",
+   "mode": "MODERN",
+   "query": null,
+   "onscreen": ["15 अक्टूबर 2020", "लाहौल"],
+   "note": "The named facts here are the firmest in the reel: CSIR-IHBT Palampur, Kwaring village in Lahaul, 15 October 2020. All three appear in the PIB release.",
+   "kind": "auto",
+   "shots": 3,
+   "queries": [
+    {"q": "seedling planted in soil hands", "kind": "video", "must": "seedling"},
+    {"q": "himalayan valley village terraced fields", "kind": "video", "must": "valley"},
+    {"q": "plant nursery greenhouse seedlings", "kind": "video", "must": "nursery"}
+   ]
+  },
+  {
+   "n": "payoff",
+   "t": 70,
+   "line": "पर हींग जल्दी नहीं मिलती। जड़ से गोंद निकालने लायक़ होने में पौधे को कई साल लगते हैं। यानी जो डिब्बी आज आपकी रसोई में है, वो अब भी बाहर से आई है — और उसका भारतीय होना अभी खेत में उग रहा है।",
+   "mode": "MODERN",
+   "query": null,
+   "onscreen": null,
+   "note": "Payoff lands on the lag, not on a triumph. IHBT said roughly five years to harvestable resin; the narration says 'several years' because the estimate is one official's, not a published result.",
+   "kind": "auto",
+   "shots": 2,
+   "queries": [
+    {"q": "asafoetida powder in bowl", "kind": "photo", "must": "powder"},
+    {"q": "indian kitchen cooking dal pot", "kind": "video", "must": "cooking"}
+   ]
+  },
+  {
+   "n": "tag",
+   "t": 88,
+   "line": "हर चीज़ की एक कहानी है।",
+   "mode": "FIXED",
+   "query": null,
+   "onscreen": null,
+   "note": "The one recording, reused.",
+   "kind": null,
+   "shots": null,
+   "queries": []
+  }
+ ],
+ "caption": "हींग किसी फल या बीज से नहीं बनती — वो फ़ेरुला पौधे की जड़ से निकला गोंद है, और वो पौधा ठंडे ऊँचे रेगिस्तान में उगता है। भारत दुनिया का सबसे बड़ा हींग उपभोक्ता है, पर 2020 तक यहाँ इसकी खेती नहीं होती थी — पूरी ज़रूरत अफ़ग़ानिस्तान, ईरान और उज़्बेकिस्तान से आती थी। 15 अक्टूबर 2020 को CSIR-IHBT पालमपुर के बीजों से लाहौल घाटी के क्वारिंग गाँव में पहला पौधा लगा। गोंद निकलने लायक़ होने में कई साल लगते हैं, तो आपकी डिब्बी अब भी आयात की है।",
+ "hashtags": ["#जानकारी", "#हींग", "#रसोई", "#हरचीज़कीएककहानीहै"],
+ "pinned_comment": "स्रोत: CSIR-IHBT (पालमपुर) ने भारतीय हिमालयी क्षेत्र में पहली बार हींग की खेती शुरू की — पहला पौधा 15 अक्टूबर 2020, क्वारिंग गाँव, लाहौल घाटी, हिमाचल प्रदेश · PIB विज्ञप्ति: https://www.pib.gov.in/PressReleasePage.aspx?PRID=1665796 · आयात के आँकड़े स्रोतों में भिन्न हैं: CSIR के हवाले से ~1,200 टन कच्ची हींग, ~10 करोड़ डॉलर सालाना (ईरान, अफ़ग़ानिस्तान, उज़्बेकिस्तान); बाद की रिपोर्टों में ~1,500 टन, ~₹940 करोड़ — इसीलिए रील कोई एक आँकड़ा नहीं कहती · पौधा: Ferula assa-foetida, गोंद जड़ से निकाला जाता है · https://en.wikipedia.org/wiki/Asafoetida\n\nB-roll: Pexels · Pixabay",
+ "avoid": "Do NOT quote a single import figure as fact — CSIR's ~1,200 tonnes/~$100m and later press reports' ~1,540 tonnes/~Rs 942 crore conflict, and the reel must say 'hundreds of tonnes' with the pin carrying both. Do NOT say India consumes 40% of world production on screen: that number traces to one trade publication only. Do NOT give a precise years-to-harvest figure; the ~5 years is an IHBT director's estimate in an interview, not a published result, so 'several years'. Do NOT name a country as a political actor or mention borders, trade policy or tariffs — the countries are named only as where the plant grows. Do NOT claim the 2020 planting has produced harvestable hing. Do NOT assert any medicinal or digestive benefit of hing; none was sourced for this reel.",
+ "hook_text": ["हींग भारत में", "उगती ही नहीं थी"]
+}

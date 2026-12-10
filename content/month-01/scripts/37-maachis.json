@@ -1,0 +1,105 @@
+{
+ "id": "37-maachis",
+ "theme": "things-we-use",
+ "title_hi": "माचिस — जिसने इसे बनाया, उसने पेटेंट नहीं लिया",
+ "title_en": "The friction match came from one chemist's accident in 1826, and he refused to patent it",
+ "hook_archetype": "delayed_reveal",
+ "duration_target": 85,
+ "beats": [
+  {
+   "n": "hook",
+   "t": 0,
+   "line": "एक तीली रगड़िए, आग मिल गई। एक सेकंड का काम। दो सौ साल पहले यही काम मिनटों का था — और जिस आदमी ने इसे एक सेकंड का बनाया, उसने इसका पेटेंट लेने से इनकार कर दिया।",
+   "mode": "MODERN",
+   "query": null,
+   "onscreen": null,
+   "note": "Delayed reveal: the refusal is flagged in the hook, the reason for it lands in the payoff.",
+   "kind": "auto",
+   "shots": 2,
+   "queries": [
+    {"q": "striking a match close up flame", "kind": "video", "must": "match"},
+    {"q": "matchstick burning slow motion", "kind": "video", "must": "match"}
+   ]
+  },
+  {
+   "n": "tension",
+   "t": 10,
+   "line": "उससे पहले आग जलाने का सामान एक डिब्बा था — टिंडरबॉक्स। चकमक पत्थर, लोहे का टुकड़ा, और सूखा रेशा। पत्थर पर लोहा मारिए, चिंगारी गिराइए, रेशे को सुलगाइए, फिर फूँक मारिए। गीले मौसम में ये सब और मुश्किल।",
+   "mode": "ANCIENT",
+   "query": null,
+   "onscreen": null,
+   "note": "ANCIENT mode — a working tinderbox is museum material, not stock footage. The point is physical effort, so the shots should show hands and friction, not objects on a shelf.",
+   "kind": "auto",
+   "shots": 3,
+   "queries": [
+    {"q": "tinderbox flint steel fire starting", "kind": "commons", "must": "flint"},
+    {"q": "striking flint sparks hands", "kind": "video", "must": "spark"},
+    {"q": "blowing on ember smoke close up", "kind": "video", "must": "ember"}
+   ]
+  },
+  {
+   "n": "journey",
+   "t": 30,
+   "line": "अठारह सौ छब्बीस के आसपास, इंग्लैंड के स्टॉकटन में एक दवा बनाने वाले — जॉन वॉकर। वो एक मिश्रण घोल रहे थे, और लकड़ी की सींक से उसे चला रहे थे। सींक पर मिश्रण सूख गया। उसे चूल्हे के पत्थर पर रगड़ा — और वो जल उठी।",
+   "mode": "ANCIENT",
+   "query": null,
+   "onscreen": ["1826"],
+   "note": "'के आसपास' is deliberate: sources give 1826 and 1827. The hearth-scrape story is how it is told in the standard accounts; the reel narrates it as the account, not as a verified laboratory record.",
+   "kind": "auto",
+   "shots": 3,
+   "queries": [
+    {"q": "apothecary bottles vintage pharmacy", "kind": "video", "must": "bottle"},
+    {"q": "stirring mixture with wooden stick", "kind": "video", "must": "stirring"},
+    {"q": "old chemist shop interior", "kind": "commons", "must": "chemist"}
+   ]
+  },
+  {
+   "n": "turn",
+   "t": 50,
+   "line": "उन्होंने इसे बेचना शुरू किया — नाम रखा फ़्रिक्शन लाइट्स। लोगों ने ख़रीदा। उन्हें सलाह दी गई कि पेटेंट करा लें। उन्होंने नहीं कराया। और जब कोई चीज़ बिना पेटेंट बिकती दिखती है, तो उसे दोहराने में कुछ नहीं लगता।",
+   "mode": "MODERN",
+   "query": null,
+   "onscreen": ["friction lights"],
+   "note": "The hinge. Kept short and plain — the consequence is the next beat, so this beat must not editorialise about it.",
+   "kind": "auto",
+   "shots": 3,
+   "queries": [
+    {"q": "old wooden shop counter goods", "kind": "video", "must": "shop"},
+    {"q": "antique paper label handwriting", "kind": "video", "must": "paper"},
+    {"q": "matchbox matches arranged", "kind": "video", "must": "match"}
+   ]
+  },
+  {
+   "n": "payoff",
+   "t": 70,
+   "line": "लंदन के एक कारोबारी ने यही तीलियाँ बाज़ार में उतारीं — नाम दिया लूसिफ़र। सस्ती, हर जगह। वॉकर ने कुछ बरसों में अपनी तीलियाँ बनाना बंद कर दिया। जेब में आग रखने का तरीक़ा उन्होंने दिया, और उसका नाम किसी और का हो गया।",
+   "mode": "MODERN",
+   "query": null,
+   "onscreen": ["Lucifers"],
+   "note": "Payoff lands on the trade-off, not on a moral. No claim that Walker died poor or regretted it — neither was sourced.",
+   "kind": "auto",
+   "shots": 2,
+   "queries": [
+    {"q": "many matchsticks scattered close up", "kind": "video", "must": "match"},
+    {"q": "candle lit by match dark", "kind": "video", "must": "candle"}
+   ]
+  },
+  {
+   "n": "tag",
+   "t": 88,
+   "line": "हर चीज़ की एक कहानी है।",
+   "mode": "FIXED",
+   "query": null,
+   "onscreen": null,
+   "note": "The one recording, reused.",
+   "kind": null,
+   "shots": null,
+   "queries": []
+  }
+ ],
+ "caption": "माचिस से पहले आग जलाना टिंडरबॉक्स का काम था — चकमक पत्थर, लोहा, सूखा रेशा और फूँक। 1826 के आसपास इंग्लैंड के स्टॉकटन-ऑन-टीज़ में केमिस्ट जॉन वॉकर ने पहली कामयाब रगड़ से जलने वाली तीली बनाई, जिसे उन्होंने 'friction lights' कहकर बेचा। उन्हें पेटेंट कराने की सलाह मिली और उन्होंने मना कर दिया। कुछ ही बरसों में लंदन के एक कारोबारी की सस्ती 'Lucifers' छा गईं और वॉकर ने अपनी तीलियाँ बनाना बंद कर दिया।",
+ "hashtags": ["#जानकारी", "#माचिस", "#आविष्कार", "#हरचीज़कीएककहानीहै"],
+ "pinned_comment": "स्रोत: जॉन वॉकर (स्टॉकटन-ऑन-टीज़) को पहली व्यावसायिक रूप से कामयाब घर्षण माचिस का श्रेय — तारीख़ स्रोतों में 1826 और 1827 दोनों मिलती है, इसलिए रील 'के आसपास' कहती है · उन्होंने बेचते समय इसे 'friction lights' कहा और पेटेंट कराने से इनकार किया · लंदन के सैमुअल जोन्स ने इसी तरह की तीलियाँ 'Lucifers' नाम से बेचीं; सस्ती होने के कारण वॉकर ने लगभग 1830 तक अपनी तीलियाँ बनाना बंद कर दिया · https://en.wikipedia.org/wiki/John_Walker_(inventor) · टिंडरबॉक्स (चकमक, लोहा, रेशा): https://en.wikipedia.org/wiki/Tinderbox\n\nनोट: जोन्स के शुरू करने की तारीख़ (1829/1830) और यह कि आइज़ैक होल्डन ने स्वतंत्र रूप से वही मिश्रण बनाया — दोनों दावे स्रोतों में टकराते हैं, इसलिए रील किसी एक पर टिकी नहीं है और होल्डन का नाम नहीं लेती।\n\nB-roll: Pexels · Pixabay",
+ "avoid": "Do NOT give 1826 as a settled date — sources split between 1826 and 1827, so keep 'के आसपास'. Do NOT name Isaac Holden or claim independent invention: Wikipedia itself flags that claim as needing a citation. Do NOT say Samuel Jones patented the match — one source says so and it contradicts the unpatented account, so Jones is described only as a London businessman who sold Lucifers, and the reel does not name him on screen. Do NOT claim Walker died poor, regretted the decision, or lost a fortune — none of that was sourced; the payoff is the trade-off, not a moral. Do NOT describe the chemical mixture in usable detail: this is a reel about fire sold to a general audience, so no formulation, no proportions, nothing that reads as instructions. Do NOT mention white phosphorus matches or 'phossy jaw' — a real and grim history, but a different reel and not sourced here.",
+ "hook_text": ["माचिस बनाने वाले ने", "पेटेंट नहीं लिया"]
+}
