@@ -29,3 +29,7 @@ assets/*.mp4
 assets/*.jpg
 assets/*.jpeg
 assets/*.png
+
+# The board key: a shared secret, not source.
+assets/board_token
+assets/wip.json

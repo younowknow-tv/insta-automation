@@ -607,6 +607,30 @@ def token_watch(force=False):
 # so rather than making him count rows.
 
 WIP = C.ASSETS / "wip.json"
+TOKEN_FILE = C.ASSETS / "board_token"
+
+
+def board_token():
+    """-> the board's shared secret, creating it on first use.
+
+    The board can publish to Instagram (`POST /postnow`) and approve a parked
+    reel. Before this it accepted either from anyone who could reach the port,
+    which was survivable only because the port was on loopback. Reaching it
+    from a phone means that is no longer true, so the secret exists.
+
+    Not in git: a secret in a public repo is not a secret. BOARD_TOKEN in the
+    environment wins, so the launch agent can carry one if he'd rather.
+    """
+    env = os.getenv("BOARD_TOKEN", "").strip()
+    if env:
+        return env
+    if TOKEN_FILE.exists():
+        return TOKEN_FILE.read_text().strip()
+    import secrets
+    tok = secrets.token_urlsafe(32)
+    TOKEN_FILE.write_text(tok)
+    TOKEN_FILE.chmod(0o600)
+    return tok
 
 
 def runway_days(q=None):
@@ -1059,12 +1083,16 @@ only if {MIN_HOURS_BETWEEN}h have passed since the last post
 treat any pattern as a hunch rather than a finding.</p>
 
 <script>
+// Served only to a request that already proved the cookie, so this is not a
+// disclosure — it is the page handing its own fetches the header a
+// cross-site request is unable to forge.
+const TOKEN = "{board_token()}";
 async function act(id, decision) {{
-  await fetch('/decide?id=' + encodeURIComponent(id) + '&d=' + decision, {{method:'POST'}});
+  await fetch('/decide?id=' + encodeURIComponent(id) + '&d=' + decision, {{method:'POST', headers:{{'X-Board-Token':TOKEN}}}});
   location.reload();
 }}
 async function pin(id) {{
-  await fetch('/pinned?id=' + encodeURIComponent(id), {{method:'POST'}});
+  await fetch('/pinned?id=' + encodeURIComponent(id), {{method:'POST', headers:{{'X-Board-Token':TOKEN}}}});
   location.reload();
 }}
 async function postnow(id) {{
@@ -1072,7 +1100,7 @@ async function postnow(id) {{
   // three others. One confirm is cheap insurance against a mis-click.
   if (!confirm('Post ' + id + ' to Instagram right now?\\n\\n'
              + 'This publishes immediately and skips the schedule.')) return;
-  const r = await fetch('/postnow?id=' + encodeURIComponent(id), {{method:'POST'}});
+  const r = await fetch('/postnow?id=' + encodeURIComponent(id), {{method:'POST', headers:{{'X-Board-Token':TOKEN}}}});
   if (!r.ok) alert('Not posted: ' + await r.text());
   location.reload();
 }}
@@ -1121,9 +1149,55 @@ def serve():
             except (BrokenPipeError, ConnectionResetError):
                 pass          # the browser seeked or closed the tab; normal
 
+        def _deny(self, code, msg):
+            body = msg.encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _cookie_ok(self):
+            """Is a valid board cookie present? compare_digest, not ==."""
+            import http.cookies, secrets as _s
+            raw = self.headers.get("Cookie", "")
+            try:
+                jar = http.cookies.SimpleCookie(raw)
+            except http.cookies.CookieError:
+                return False
+            got = jar["bt"].value if "bt" in jar else ""
+            return bool(got) and _s.compare_digest(got, board_token())
+
+        def log_message(self, fmt, *args):
+            # The default handler logs the full request line, and the sign-in
+            # URL carries the token in the query string. Logging it would
+            # write the secret into post.log, which is not gitignored by name.
+            path = self.path.split("?")[0]
+            print(f"  {self.command} {path} -> {args[1] if len(args) > 1 else ''}")
+
         def do_GET(self):
             from urllib.parse import urlparse, parse_qs
+            import secrets as _s
             u = urlparse(self.path)
+
+            # ?k=<token> once per device: sets the cookie, then redirects to a
+            # clean URL so the secret does not sit in history or get shared in
+            # a screenshot of the address bar.
+            k = parse_qs(u.query).get("k", [""])[0]
+            if k and _s.compare_digest(k, board_token()):
+                self.send_response(303)
+                self.send_header("Location", u.path or "/")
+                self.send_header("Set-Cookie",
+                                 f"bt={board_token()}; Path=/; HttpOnly; "
+                                 f"SameSite=Strict; Max-Age=31536000")
+                self.end_headers()
+                return
+            if not self._cookie_ok():
+                return self._deny(401, "This board needs its key. Open it once as "
+                                       "http://host:8787/?k=<token> — the token is "
+                                       "printed when the board starts, and is in "
+                                       "assets/board_token on the Mac.\n")
+
             if u.path == "/video":
                 sid = parse_qs(u.query).get("id", [""])[0]
                 path = video_path(sid) if sid else None
@@ -1138,6 +1212,19 @@ def serve():
             self.wfile.write(body)
 
         def do_POST(self):
+            import secrets as _s
+            # Two gates. The cookie proves who, the header proves the request
+            # was made BY the board's own page: a cross-site <form> cannot set
+            # a custom header, and a cross-site fetch that tries one triggers
+            # a CORS preflight this server does not answer. Before this, any
+            # page he happened to visit could POST /postnow and publish a reel
+            # — a simple form POST needs no preflight, so the browser blocks
+            # only the response, never the action.
+            if not self._cookie_ok():
+                return self._deny(401, "no board key\n")
+            hdr = self.headers.get("X-Board-Token", "")
+            if not (hdr and _s.compare_digest(hdr, board_token())):
+                return self._deny(403, "missing or bad X-Board-Token\n")
             u = urlparse(self.path)
             qs = parse_qs(u.query)
             sid = qs.get("id", [""])[0]
@@ -1184,7 +1271,18 @@ def serve():
     threading.Thread(target=watch_loop, daemon=True).start()
 
     srv = HTTPServer(("127.0.0.1", BOARD_PORT), H)
+    board_token()          # create it now, not on the first request, so that
+                           # `board --key` and the file both exist from boot
     print(f"  board on http://localhost:{BOARD_PORT}  (ctrl-c to stop)")
+    # NOT unconditionally: under launchd this stdout is output/board.log, and
+    # the sign-in URL carries the token. Printing it there put the secret in a
+    # logfile — which is exactly what the log_message override above exists to
+    # prevent, undone two lines later.
+    if sys.stdout.isatty():
+        print(f"  sign in once per device: "
+              f"http://localhost:{BOARD_PORT}/?k={board_token()}")
+    else:
+        print("  sign-in URL: run `python factory.py board --key`")
     srv.serve_forever()
 
 
@@ -1265,7 +1363,9 @@ def install(remove=False):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("board")
+    bd = sub.add_parser("board")
+    bd.add_argument("--key", action="store_true",
+                    help="print the sign-in URL and exit, serving nothing")
     p = sub.add_parser("post"); p.add_argument("--force", action="store_true")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--id", help="post this one now, ignoring window and floor")
@@ -1293,6 +1393,11 @@ if __name__ == "__main__":
     a = ap.parse_args()
 
     if a.cmd == "board":
+        if a.key:
+            print(f"  http://localhost:{BOARD_PORT}/?k={board_token()}")
+            print("  from another device, swap localhost for the Mac's "
+                  "tailnet name (same path, same key)")
+            sys.exit(0)
         serve()
     elif a.cmd == "install":
         install()
