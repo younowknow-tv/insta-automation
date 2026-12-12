@@ -132,7 +132,7 @@
   "permalink": "https://www.instagram.com/p/Df0q7alCXc6/",
   "comment_id": "18108235262347474",
   "at": "2026-11-17T00:43:44.943263+00:00",
-  "pinned": false,
+  "pinned": true,
   "how": "publish.py --card"
  },
  "12-currency": {
@@ -173,6 +173,22 @@
   "comment_id": "18119856026613700",
   "at": "2026-12-08T15:31:07.965283+00:00",
   "pinned": true,
+  "how": "publish.py"
+ },
+ "20-chini": {
+  "media_id": "18428137750159750",
+  "permalink": "https://www.instagram.com/reel/Dgxer_PNn7B/",
+  "comment_id": "18132686074957465",
+  "at": "2026-12-10T15:31:01.634730+00:00",
+  "pinned": true,
+  "how": "publish.py"
+ },
+ "23-jalebi": {
+  "media_id": "18088267886650783",
+  "permalink": "https://www.instagram.com/reel/Dg21zLgKNqw/",
+  "comment_id": "18381595570215952",
+  "at": "2026-12-12T17:29:09.313902+00:00",
+  "pinned": false,
   "how": "publish.py"
  }
 }

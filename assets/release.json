@@ -70,5 +70,37 @@
   "seconds": 77.4,
   "qc": "pass",
   "staged_at": "2026-12-09T17:43:03.791187+00:00"
+ },
+ "34-pin": {
+  "url": "https://github.com/younowknow-tv/insta-automation/releases/download/reels/34-pin.mp4",
+  "asset": "34-pin.mp4",
+  "mb": 29.1,
+  "seconds": 72.7,
+  "qc": "pass",
+  "staged_at": "2026-12-10T13:49:31.469137+00:00"
+ },
+ "35-hing": {
+  "url": "https://github.com/younowknow-tv/insta-automation/releases/download/reels/35-hing.mp4",
+  "asset": "35-hing.mp4",
+  "mb": 65.4,
+  "seconds": 76.8,
+  "qc": "pass",
+  "staged_at": "2026-12-10T13:49:49.812516+00:00"
+ },
+ "36-shatranj": {
+  "url": "https://github.com/younowknow-tv/insta-automation/releases/download/reels/36-shatranj.mp4",
+  "asset": "36-shatranj.mp4",
+  "mb": 18.1,
+  "seconds": 74.5,
+  "qc": "pass",
+  "staged_at": "2026-12-10T13:49:57.579695+00:00"
+ },
+ "37-maachis": {
+  "url": "https://github.com/younowknow-tv/insta-automation/releases/download/reels/37-maachis.mp4",
+  "asset": "37-maachis.mp4",
+  "mb": 56.4,
+  "seconds": 76.1,
+  "qc": "pass",
+  "staged_at": "2026-12-10T13:50:13.830525+00:00"
  }
 }
