@@ -246,5 +246,67 @@ check("fill ran make_video and pack for the one reel",
       [["make_video.py", "fresh-one"], ["pack.py", "fresh-one"]])
 check("and passed --all to nothing", flags, [])
 
+# ------------------------------------------------- the upload that gave up
+# 23-jalebi was lost on 2026-12-12: GitHub reset the connection partway through
+# a 28.6MB release upload and one attempt was all there was. These pin down
+# what gets another go and what does not.
+import types
+from pipeline.publish import host
+
+RESET = (1, "", 'Post "https://uploads.github.com/repos/o/r/releases/1/assets'
+                '?name=23-jalebi.mp4": read tcp 10.0.0.92:50885->140.82.114.13'
+                ':443: read: connection reset by peer')
+AUTH = (1, "", "HTTP 401: Bad credentials")
+GOOD = (0, "", "")
+MP4 = pathlib.Path("/tmp/not-read-23-jalebi.mp4")
+
+
+def gh_stub(*replies):
+    """One canned (code, out, err) per call; the last one repeats. -> (fn, log)"""
+    seen = []
+
+    def fake(*args):
+        seen.append(list(args))
+        return replies[min(len(seen) - 1, len(replies) - 1)]
+
+    return fake, seen
+
+
+slept = []
+host.time = types.SimpleNamespace(sleep=lambda s: slept.append(s))
+
+check("a reset mid-transfer is worth retrying", host._transient(RESET[2]), True)
+check("bad credentials are not", host._transient(AUTH[2]), False)
+
+host._gh, seen = gh_stub(RESET, GOOD)
+del slept[:]
+host._upload("reels", MP4, "o/r", pause=1)
+check("a reset is tried again", len(seen), 2)
+check("the retry is the same idempotent command",
+      (seen[0] == seen[1], "--clobber" in seen[0]), (True, True))
+check("and it waits before retrying", slept, [1])
+
+host._gh, seen = gh_stub(RESET)
+del slept[:]
+try:
+    host._upload("reels", MP4, "o/r", pause=1)
+    raised = "nothing raised"
+except RuntimeError as e:
+    raised = str(e).split(":")[0]
+check("three resets and it gives up", len(seen), 3)
+check("reporting the upload failure, not a retry message",
+      raised, "gh release upload failed")
+check("backing off in between, and not after the last try", slept, [1, 2])
+
+host._gh, seen = gh_stub(AUTH)
+del slept[:]
+try:
+    host._upload("reels", MP4, "o/r", pause=1)
+    raised = "nothing raised"
+except RuntimeError:
+    raised = "raised"
+check("a credentials failure is not retried",
+      (len(seen), raised, slept), (1, "raised", []))
+
 print(f"\n{OK} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

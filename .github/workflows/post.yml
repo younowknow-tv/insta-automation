@@ -14,21 +14,36 @@
 # the agent runs at both 10:30 and 11:30 local. GitHub's cron is UTC and IST
 # has no DST, so one line covers the year.
 #
-# 16:50 UTC = 22:20 IST, deliberately NOT 21:00 alongside the local agent. The
-# floor is checked against the account, but that only helps if one poster has
-# finished before the other looks: fire both at 21:00 and they read the same
-# 48-hour gap in the same second and both post. 80 minutes behind the Mac, the
-# account already shows tonight's reel and this run stands down — which is what
-# a backup should do. It only posts when the Mac did not.
+# Hourly — and WHICH hour actually posts is decided in post(), not here.
 #
-# :50 rather than :00 on purpose. GitHub queues scheduled jobs and the top of
-# the hour is the worst of it; delays of 10-30 minutes are normal and the
-# posting window closes at 23:30 IST, leaving 70 minutes of slack here.
+# This asked for 16:50 UTC for three days. GitHub ran it at 08:15 and 08:28,
+# six to eight hours from the time written, on a repo that checks out in every
+# respect: workflow on the default branch, active, public, not a fork, Actions
+# enabled, GitHub status green, and the same cron string in every commit since
+# it was written. Whatever the cause, a schedule honoured only approximately
+# cannot be the thing that decides when a reel goes out.
+#
+# So it no longer is. This wakes every hour and post() applies the real rules:
+# the 21:00-23:30 IST window, the 40-hour floor, and the live account. Outside
+# the window a run logs "missed" and exits 0 within seconds, having called no
+# API at all — the window check runs before anything touches Instagram.
+#
+# The cost is nothing. Public repos get unlimited Actions minutes, and 23 of
+# every 24 runs are that no-op.
+#
+# Firing hourly also makes this the retry the Mac never had. On 2026-12-12 the
+# local agent died on "connection reset by peer" partway through uploading
+# 23-jalebi at 22:14 IST, and the day's post was simply gone; nothing tried
+# again. With this running, the next hour sees a 48-hour gap and posts the
+# staged copy. The floor and the account check are what keep that from
+# becoming a double post: once anything is live, every later wake stands down.
+#
+# :17 rather than :00 — the top of the hour is the worst of GitHub's queue.
 name: post a reel
 
 on:
   schedule:
-    - cron: "50 16 * * *"       # 22:20 IST — 80 min behind the local agent
+    - cron: "17 * * * *"        # every hour; post() decides which one counts
   workflow_dispatch:
     inputs:
       dry_run:

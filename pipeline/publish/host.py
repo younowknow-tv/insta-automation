@@ -5,7 +5,7 @@ reachable for the ~minute the fetch takes. GitHub release assets are free, need
 no new account, and sit in the same place the Phase 2 cron will already be
 running. Swap in R2/S3 by writing another function with this signature.
 """
-import json, os, subprocess, shutil, requests
+import json, os, subprocess, shutil, time, requests
 from .. import config as C
 
 # launchd hands an agent PATH=/usr/bin:/bin:/usr/sbin:/sbin — no Homebrew in it.
@@ -37,6 +37,41 @@ def _gh(*args):
     return r.returncode, r.stdout.strip(), r.stderr.strip()
 
 
+# Worth another go, or not. A reset mid-transfer is the network giving out and
+# a second attempt usually lands; a 401 or a full disk will fail the same way
+# three times and only delay the real error. 23-jalebi was lost on 2026-12-12
+# to "connection reset by peer" partway through 28.6MB, with no retry behind it.
+TRANSIENT = ("connection reset", "broken pipe", "unexpected eof", "eof",
+             "i/o timeout", "timeout", "timed out", "tls handshake",
+             "connection refused", "no such host", "temporary failure",
+             "502", "503", "504", "bad gateway", "server error")
+
+
+def _transient(err):
+    e = (err or "").lower()
+    return any(s in e for s in TRANSIENT)
+
+
+def _upload(tag, mp4, repo, tries=3, pause=20):
+    """Push the asset up, retrying only what a retry can fix.
+
+    --clobber is what makes a second attempt safe: it replaces whatever the
+    broken transfer left behind rather than erroring on a name that exists or
+    hanging a duplicate off the release.
+    """
+    for attempt in range(1, tries + 1):
+        code, _, err = _gh("release", "upload", tag, str(mp4),
+                           "--repo", repo, "--clobber")
+        if code == 0:
+            return
+        if attempt == tries or not _transient(err):
+            raise RuntimeError(f"gh release upload failed: {err[:300]}")
+        wait = pause * attempt
+        print(f"  upload attempt {attempt} failed ({' '.join(err.split())[:90]});"
+              f" retrying in {wait}s")
+        time.sleep(wait)
+
+
 def _reachable(url):
     """Meta gets a 404 from a private repo just like anyone else. Check first."""
     try:
@@ -59,9 +94,7 @@ def github_release(mp4):
             "--notes", "Video assets for API publishing. Not a software release.")
 
     print(f"  uploading {mp4.name} -> {repo} ({tag})")
-    code, _, err = _gh("release", "upload", tag, str(mp4), "--repo", repo, "--clobber")
-    if code != 0:
-        raise RuntimeError(f"gh release upload failed: {err[:300]}")
+    _upload(tag, mp4, repo)
 
     code, out, err = _gh("release", "view", tag, "--repo", repo, "--json", "assets")
     if code != 0:
